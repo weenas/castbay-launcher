@@ -598,7 +598,7 @@ fun WallpaperSheet(
                                         collectionEnabled.value = !collectionEnabled.value
                                         Telemetry.setEnabled(telemetryContext, collectionEnabled.value)
                                         if (collectionEnabled.value) scope.launch(Dispatchers.IO) {
-                                            Telemetry.reportOnHome(telemetryContext)
+                                            Telemetry.reportAfterConsent(telemetryContext)
                                             Telemetry.uploadPendingCrash(telemetryContext)
                                         }
                                     }, leftTarget = sectionFocus,

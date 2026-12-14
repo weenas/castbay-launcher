@@ -32,6 +32,14 @@ object Telemetry {
         }
     }
 
+    /** A new opt-in must send immediately even when the retained daily marker predates this service. */
+    fun reportAfterConsent(context: Context) {
+        val app = context.applicationContext
+        if (!isEnabled(app)) return
+        prefs(app).edit().remove(KEY_VERSION).remove(KEY_DAY).commit()
+        reportOnHome(app)
+    }
+
     private enum class Reason(val wireValue: String) {
         FIRST_RUN("first_run"), VERSION_CHANGE("version_change"), DAILY("daily")
     }

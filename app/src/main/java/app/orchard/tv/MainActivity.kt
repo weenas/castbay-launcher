@@ -359,7 +359,7 @@ class MainActivity : ComponentActivity() {
                 .setPositiveButton(R.string.privacy_consent_enable) { _, _ ->
                     Telemetry.setEnabled(this, true)
                     lifecycleScope.launch(Dispatchers.IO) {
-                        Telemetry.reportOnHome(this@MainActivity)
+                        Telemetry.reportAfterConsent(this@MainActivity)
                         Telemetry.uploadPendingCrash(this@MainActivity)
                     }
                 }
