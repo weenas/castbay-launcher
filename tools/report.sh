@@ -3,7 +3,7 @@
 # a GitHub issue (the "机型适配 / Device support" form).
 #
 #   TV=<tv-ip> tools/report.sh
-#   curl -fsSL https://tv.weenas.com/tools/report.sh | TV=<tv-ip> bash
+#   curl -fsSL https://launcher.castbay.app/tools/report.sh | TV=<tv-ip> bash
 #
 # Writes aerial-report-<model>.md in the current folder and prints it (on macOS also copies it).
 # Reads only: nothing on the TV is changed, except that Aerial is started if it was not running,

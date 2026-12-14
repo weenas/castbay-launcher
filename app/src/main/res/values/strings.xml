@@ -367,7 +367,7 @@
     <string name="cc_check_updates">Check for updates</string>
     <string name="cc_about_version">Version %1$s</string>
     <string name="privacy_consent_title">Help improve CastBay Launcher</string>
-    <string name="privacy_consent_message">Turn on anonymous usage statistics and crash reports? Statistics include app and Android versions, TV manufacturer and model, screen class, language and the local report date. Crash reports contain exception types and stack frames; exception messages and user content are excluded. Reports go to tv.weenas.com without an account, advertising ID or hardware identifier. You can turn this off any time under Control Center → Personalize → About. Privacy policy: https://tv.weenas.com/privacy/</string>
+    <string name="privacy_consent_message">Turn on anonymous usage statistics and crash reports? Statistics include app and Android versions, TV manufacturer and model, screen class, language and the local report date. Crash reports contain exception types and stack frames; exception messages and user content are excluded. Reports go to launcher.castbay.app without an account, advertising ID or hardware identifier. You can turn this off any time under Control Center → Personalize → About. Privacy policy: https://launcher.castbay.app/privacy/</string>
     <string name="privacy_consent_enable">Agree and continue</string>
     <string name="privacy_consent_disable">Continue with collection off</string>
     <string name="privacy_setting_title">Anonymous statistics and crash reports</string>

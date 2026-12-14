@@ -92,7 +92,7 @@ Please install CastBay Launcher, an open-source home screen for Android TV, on m
 TV IP address: <TV-IP>
 Keep ADB debugging on: yes
 
-The install guide is here: https://tv.weenas.com/agent.md
+The install guide is here: https://launcher.castbay.app/agent.md
 (If you can't open it, use https://raw.githubusercontent.com/weenas/castbay-launcher/main/site/agent.md)
 
 Read the whole guide before you start. Then run the commands yourself on my computer; don't just tell me the steps. Tell me when I need to do something on the TV.
@@ -108,7 +108,7 @@ Phone apps and web chats, including Doubao on a phone, only tell you the steps; 
 
 | Download | For |
 |---|---|
-| [castbay-tv.apk](https://tv.weenas.com/download/castbay-tv.apk) | Android 5.0 and later; try this first |
+| [castbay-tv.apk](https://launcher.castbay.app/download/castbay-tv.apk) | Android 5.0 and later; try this first |
 
 Then press Home: if Android asks which app to use, choose CastBay Launcher, then Always, and you're done (stock Android TV usually works this way). If Home goes straight back to the old launcher without asking (most Chinese-brand TVs), open CastBay Launcher from the app list; it shows "Make CastBay Launcher Your Home Screen", whose entries open the TV's settings for the home guard (Accessibility) and notification access. If the TV's settings don't have them, CastBay Launcher works only as an ordinary app; to take over Home, run the command below or hand it to an agent once (it installs over, settings stay).
 
@@ -117,12 +117,12 @@ Then press Home: if Android asks which app to use, choose CastBay Launcher, then
 **One command (macOS / Linux)**:
 
 ```bash
-curl -fsSL https://tv.weenas.com/install.sh | KEEP_ADB=1 TV=192.168.1.20 bash
+curl -fsSL https://launcher.castbay.app/install.sh | KEEP_ADB=1 TV=192.168.1.20 bash
 ```
 
 On a TV that only offers Wireless debugging (step 1), `export ADB_PAIR=<pairing-screen IP:port> ADB_CODE=<6-digit code> ADB_CONNECT=<main-screen IP:port>` before running that command; one with no pairing-code entry (TCL Q10M, Q10L, Crane 6 Ultra and similar) first follows the [by-brand guide](docs/devices/adb-by-brand.md), authorizing once over a USB cable and running `adb tcpip 5555`, then runs the command as usual.
 
-**By hand**: download [castbay-tv.apk](https://tv.weenas.com/download/castbay-tv.apk). On a TV that only offers Wireless debugging (step 1), do one of these first, then run the commands:
+**By hand**: download [castbay-tv.apk](https://launcher.castbay.app/download/castbay-tv.apk). On a TV that only offers Wireless debugging (step 1), do one of these first, then run the commands:
 
 - **With a pairing-code entry** (Sony BRAVIA on Android 14 and similar): pair as in step 1 and run `adb tcpip 5555` once connected, so the first line of the commands is 5555; without that, use the IP:port from the main Wireless debugging screen on the first line; the rest is the same.
 - **Without a pairing-code entry** (TCL Q10M, Q10L, Crane 6 Ultra and similar): follow the [by-brand guide](docs/devices/adb-by-brand.md) to connect the TV to a computer with a USB cable, then run `adb tcpip 5555` once authorized; until then, the first line's `adb connect <TV-IP>:5555` does not work.
@@ -146,7 +146,7 @@ On Windows, use an agent, or follow the Windows steps in the [install guide](sit
 ### Undo
 
 ```bash
-curl -fsSL https://tv.weenas.com/install.sh | TV=192.168.1.20 bash -s restore
+curl -fsSL https://launcher.castbay.app/install.sh | TV=192.168.1.20 bash -s restore
 ```
 
 Add `--uninstall` (`bash -s restore --uninstall`) to remove CastBay Launcher as well. Without bash (Windows), the adb commands one by one are under [Undo in the install guide](site/agent.md#undo).
@@ -154,7 +154,7 @@ Add `--uninstall` (`bash -s restore --uninstall`) to remove CastBay Launcher as 
 To have an AI do it (it needs to run commands on a computer), paste this:
 
 ```text
-Please follow the "Undo" section of https://tv.weenas.com/agent.md to give my TV (IP address: <TV-IP>) its original home screen back, without uninstalling CastBay Launcher.
+Please follow the "Undo" section of https://launcher.castbay.app/agent.md to give my TV (IP address: <TV-IP>) its original home screen back, without uninstalling CastBay Launcher.
 Run the commands yourself on my computer, and at the end paste the raw output of settings get secure enabled_accessibility_services and of dumpsys window | grep mCurrentFocus after pressing Home.
 ```
 
@@ -302,7 +302,7 @@ Home goes back to the old launcher, standby or a restart ends there, an input op
 **1. Hand it to an agent (easiest)**: send this to an agent that can run commands on your computer. It tests the TV, fixes on the spot what it can (input numbers, say), and writes a report for you to read before it is posted.
 
 ```text
-Please adapt CastBay Launcher to my TV, following https://tv.weenas.com/adapt.md
+Please adapt CastBay Launcher to my TV, following https://launcher.castbay.app/adapt.md
 TV IP: <tv-ip>
 What is wrong: <e.g. Home goes back to the old launcher / HDMI 2 opens HDMI 1 / ends on the old launcher after standby>
 
@@ -313,7 +313,7 @@ Show me the finished report, and post it to GitHub only once I agree.
 
 **2. Send it from your phone**: Control Center → Personalize, scan the QR code, and at the bottom of the phone page choose Report a Problem → Show Diagnostics → Report on GitHub. The model and the version fill the [device support form](https://github.com/weenas/castbay-launcher/issues/new?template=device.yml), and the diagnostics are copied for you to paste.
 
-On a computer you can also run `curl -fsSL https://tv.weenas.com/tools/report.sh | TV=<tv-ip> bash` (reads only) and `curl -fsSL https://tv.weenas.com/tools/selftest.sh | TV=<tv-ip> bash` (presses Home, opens the settings, checks that CastBay Launcher comes back) and paste both into the form. The diagnostics hold no accounts, addresses, Wi-Fi names or app lists. If your TV just works, tell others with the [works-on-my-TV form](https://github.com/weenas/castbay-launcher/issues/new?template=works.yml).
+On a computer you can also run `curl -fsSL https://launcher.castbay.app/tools/report.sh | TV=<tv-ip> bash` (reads only) and `curl -fsSL https://launcher.castbay.app/tools/selftest.sh | TV=<tv-ip> bash` (presses Home, opens the settings, checks that CastBay Launcher comes back) and paste both into the form. The diagnostics hold no accounts, addresses, Wi-Fi names or app lists. If your TV just works, tell others with the [works-on-my-TV form](https://github.com/weenas/castbay-launcher/issues/new?template=works.yml).
 
 ## Development
 

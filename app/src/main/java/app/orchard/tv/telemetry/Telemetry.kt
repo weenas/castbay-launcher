@@ -18,8 +18,8 @@ object Telemetry {
     private const val KEY_VERSION = "last_reported_version_code"
     private const val KEY_DAY = "last_reported_local_day"
     private const val KEY_ENABLED = "collection_enabled"
-    private const val ENDPOINT = "https://tv.weenas.com/api/v1/telemetry"
-    private const val CRASH_ENDPOINT = "https://tv.weenas.com/api/v1/logs"
+    private const val ENDPOINT = "https://launcher.castbay.app/api/v1/telemetry"
+    private const val CRASH_ENDPOINT = "https://launcher.castbay.app/api/v1/logs"
 
     fun isEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_ENABLED, false)
 

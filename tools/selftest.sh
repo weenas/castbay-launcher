@@ -5,7 +5,7 @@
 # each input. Each check prints PASS / FAIL / SKIP with what it saw, and the end has a JSON block.
 #
 #   TV=<tv-ip> tools/selftest.sh
-#   curl -fsSL https://tv.weenas.com/tools/selftest.sh | TV=<tv-ip> bash
+#   curl -fsSL https://launcher.castbay.app/tools/selftest.sh | TV=<tv-ip> bash
 #
 # Optional, each asks nothing and only runs when set:
 #   STANDBY=1  put the TV in standby for 70 s and wake it (Xiaomi turns ADB off in standby; the

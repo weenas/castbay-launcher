@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://tv.weenas.com/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://tv.weenas.com/" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tv.weenas.com/zh/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://tv.weenas.com/" />
+    <loc>https://launcher.castbay.app/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.castbay.app/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.castbay.app/zh/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.castbay.app/" />
   </url>
   <url>
-    <loc>https://tv.weenas.com/zh/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://tv.weenas.com/" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tv.weenas.com/zh/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://tv.weenas.com/" />
+    <loc>https://launcher.castbay.app/zh/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.castbay.app/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.castbay.app/zh/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.castbay.app/" />
   </url>
   <url>
-    <loc>https://tv.weenas.com/changelog/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://tv.weenas.com/changelog/" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tv.weenas.com/zh/changelog/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://tv.weenas.com/changelog/" />
+    <loc>https://launcher.castbay.app/changelog/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.castbay.app/changelog/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.castbay.app/zh/changelog/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.castbay.app/changelog/" />
   </url>
   <url>
-    <loc>https://tv.weenas.com/zh/changelog/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://tv.weenas.com/changelog/" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tv.weenas.com/zh/changelog/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://tv.weenas.com/changelog/" />
+    <loc>https://launcher.castbay.app/zh/changelog/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.castbay.app/changelog/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.castbay.app/zh/changelog/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.castbay.app/changelog/" />
   </url>
 </urlset>

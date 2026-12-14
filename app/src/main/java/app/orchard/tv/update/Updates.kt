@@ -51,7 +51,7 @@ object Updates {
     private const val TAG = "AerialUpdates"
     private const val PREFS = "updates"
     /** The product site serves update metadata and APKs. */
-    private val SITE_BASES = listOf("https://tv.weenas.com")
+    private val SITE_BASES = listOf("https://launcher.castbay.app")
     private const val VERSION_PATH = "/download/version.txt"
     private const val NOTES_PATH = "/download/notes.json"
 

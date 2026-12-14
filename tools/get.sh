@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # One-line installer for people without a checkout: fetches tools/install.sh
-# and runs it with the APK from the latest release. tv.weenas.com serves this file as /install.sh;
+# and runs it with the APK from the latest release. launcher.castbay.app serves this file as /install.sh;
 # GitHub is the fallback.
 #
-#   curl -fsSL https://tv.weenas.com/install.sh | TV=<tv-ip> bash
+#   curl -fsSL https://launcher.castbay.app/install.sh | TV=<tv-ip> bash
 #   curl -fsSL .../install.sh | KEEP_ADB=1 TV=<tv-ip> bash      # TVs that switch ADB off (Xiaomi)
 #   curl -fsSL .../install.sh | TV=<tv-ip> bash -s repair       # Home opens the TV's launcher again
 #   curl -fsSL .../install.sh | TV=<tv-ip> bash -s restore      # give Home back to the TV's launcher
@@ -15,7 +15,7 @@ set -euo pipefail
 REPO=weenas/castbay-launcher
 REF="${AERIAL_REF:-main}"
 RAW="https://raw.githubusercontent.com/$REPO/$REF"
-SITE=https://tv.weenas.com
+SITE=https://launcher.castbay.app
 
 if ! command -v adb >/dev/null; then
   case "$(uname -s)" in
