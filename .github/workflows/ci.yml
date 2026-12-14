@@ -14,6 +14,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  legacy-telemetry:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Test legacy telemetry forwarding
+        run: node --test functions/_legacy_telemetry_forwarder.test.mjs
+
   changes:
     runs-on: ubuntu-latest
     permissions:
