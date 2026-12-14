@@ -7,7 +7,14 @@
   // Open the page in the browser's language, unless the visitor picked one with the switcher.
   (function () {
     if (/bot|crawl|spider|slurp/i.test(navigator.userAgent)) return;
-    var saved; try { saved = localStorage.getItem('aerial-lang'); } catch (e) {}
+    var saved;
+    try {
+      saved = localStorage.getItem('castbay-lang');
+      if (!saved) {
+        saved = localStorage.getItem('aerial-lang');
+        if (saved) localStorage.setItem('castbay-lang', saved);
+      }
+    } catch (e) {}
     var lang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
     if (saved ? saved === 'zh' : /^zh/i.test(lang)) location.replace('/zh/' + location.hash);
   })();

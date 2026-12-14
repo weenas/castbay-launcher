@@ -48,18 +48,16 @@
     const tag = `v${String(release.v || '').replace(/^v/i, '')}`;
     const downloads = document.createElement('div');
     downloads.className = 'release-downloads';
-    for (const [name, label] of [['castbay-tv.apk', copy.standard]]) {
-      const url = `/releases/${encodeURIComponent(tag)}/${name}`;
-      const download = document.createElement('a');
-      download.href = url;
-      download.textContent = label;
-      download.setAttribute('download', '');
-      const checksum = document.createElement('a');
-      checksum.href = `${url}.sha256`;
-      checksum.textContent = copy.sha;
-      checksum.setAttribute('aria-label', `${copy.sha}: ${label}`);
-      downloads.append(download, checksum);
-    }
+    const url = `/releases/${encodeURIComponent(tag)}/castbay-tv.apk`;
+    const download = document.createElement('a');
+    download.href = url;
+    download.textContent = copy.standard;
+    download.setAttribute('download', '');
+    const checksum = document.createElement('a');
+    checksum.href = `${url}.sha256`;
+    checksum.textContent = copy.sha;
+    checksum.setAttribute('aria-label', `${copy.sha}: ${copy.standard}`);
+    downloads.append(download, checksum);
     return downloads;
   }
 

@@ -5,7 +5,7 @@
                   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
   // Picking a language by hand outranks the browser's language from then on.
-  document.querySelectorAll('a[data-lang]').forEach(a => a.addEventListener('click', () => store.set('aerial-lang', a.dataset.lang)));
+  document.querySelectorAll('a[data-lang]').forEach(a => a.addEventListener('click', () => store.set('castbay-lang', a.dataset.lang)));
 
 
   // Each tab row switches only the panels that follow it, up to the next heading.

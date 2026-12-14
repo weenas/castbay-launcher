@@ -1470,7 +1470,13 @@ const LANGS = Object.keys(TEXTS);
 const LANG = (() => {
   const asked = new URLSearchParams(location.search).get('lang');
   let saved = null;
-  try { saved = localStorage.getItem('aerial-lang'); } catch (e) {}
+  try {
+    saved = localStorage.getItem('castbay-lang');
+    if (!saved) {
+      saved = localStorage.getItem('aerial-lang');
+      if (saved) localStorage.setItem('castbay-lang', saved);
+    }
+  } catch (e) {}
   const prefs = [asked, saved, ...(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''])];
   for (const l of prefs) { if (!l) continue; const c = String(l).toLowerCase().split('-')[0]; if (LANGS.includes(c)) return c; }
   return 'en';
@@ -1489,7 +1495,7 @@ function initLangSwitch() {
   s.value = LANG;
   $('#langName').textContent = NAMES[LANG] || LANG;
   s.onchange = () => {
-    try { localStorage.setItem('aerial-lang', s.value); } catch (e) {}
+    try { localStorage.setItem('castbay-lang', s.value); } catch (e) {}
     const u = new URL(location.href); u.searchParams.set('lang', s.value); location.replace(u.toString());
   };
 }
