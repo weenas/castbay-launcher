@@ -61,6 +61,7 @@
   <a href="/privacy/">Privacy</a>
   <a href="/">Home</a>
 </footer>
+<script>document.querySelectorAll('a[data-lang]').forEach(link => link.addEventListener('click', () => { try { localStorage.setItem('aerial-lang', link.dataset.lang); } catch (_) {} }));</script>
 <script src="../changelog.js" defer></script>
 </body>
 </html>

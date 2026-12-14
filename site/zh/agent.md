@@ -7,7 +7,7 @@
 1. **亲自在用户电脑上运行命令**，不要只把步骤列给用户。如果你不能执行命令（比如你是手机版或网页版聊天），直接告诉用户：请换成能执行命令的电脑版 Agent（WorkBuddy、豆包电脑版或豆包工作版、千问电脑版、Trae、Claude Code、Codex 等），并在第一次运行命令时允许它执行命令、访问网络。豆包手机版、网页版只会把步骤告诉用户，不会执行。
 2. **不要假装成功。** 每一步都看命令的真实输出；最后必须完成「验收」，把原始输出原样贴给用户，包括 `resolve-activity` 解析到的桌面和 `enabled_accessibility_services` 的内容。没有看到这些输出，就不能说装好了。
 3. **不要卸载、停用任何系统应用**（包括电视原来的桌面），不要删除电视上的任何文件，不要恢复出厂设置。
-4. **只安装 映湾桌面**（包名 `com.weenas.tv`），APK 只从 launcher.castbay.app 下载。不要下载、安装任何其他 App，包括应用商店（当贝市场等）、ADB 开启器、投屏或清理工具，也不要从别的网站找「映湾桌面」的 APK。按这份说明装不上时，停下来把输出给用户看，不要另找办法往电视上装东西。用户装 映湾桌面 往往就是想让电视干净，多出任何一个 App 都是在伤害用户。
+4. **只安装 映湾桌面**（包名 `com.weenas.tv`），APK 只从[官方 GitHub Releases](https://github.com/weenas/castbay-launcher/releases)下载。不要下载、安装任何其他 App，包括应用商店（当贝市场等）、ADB 开启器、投屏或清理工具，也不要从别的网站找「映湾桌面」的 APK。按这份说明装不上时，停下来把输出给用户看，不要另找办法往电视上装东西。用户装 映湾桌面 往往就是想让电视干净，多出任何一个 App 都是在伤害用户。
 5. 重启电视（`adb reboot`）前先征得用户同意。
 6. 需要用户在电视上操作时（允许调试、同意安装），明确告诉用户按遥控器的哪个键。
 7. 失败时把命令和输出原样给用户看，再对照下面的「常见情况」处理。
@@ -91,10 +91,7 @@ curl -fsSL https://launcher.castbay.app/install.sh | KEEP_ADB=1 TV=<IP> bash
 
 在 PowerShell 里运行（`adb` 是第 1 步准备好的）。下面的 `adb shell "..."` 在电视上执行，Windows 和 macOS 写法一样。
 
-1. 下载 APK：
-   ```powershell
-   curl.exe -fL -o castbay-tv.apk https://launcher.castbay.app/download/castbay-tv.apk
-   ```
+1. 从[GitHub Releases](https://github.com/weenas/castbay-launcher/releases)下载 `castbay-tv.apk`，保存到当前文件夹。
 
 2. 安装：`adb install -r castbay-tv.apk`，输出 `Success` 继续。失败时：
    - 输出里有 **`INSTALL_FAILED_VERIFICATION_FAILURE`**，或者 `install apk has be disabled from pm`（TCL 安卓 5.1）：这是 TCL，它拒绝一切 adb 安装。按下面「TCL 安装」处理，装好后从第 3 条继续。
@@ -256,7 +253,7 @@ Android 6、7 没有 `cmd` 时，`disallow_listener` 那条改为：`settings ge
 ## 常见情况
 
 - **小米**：`resolve-activity` 仍然显示 PatchWall（`com.mitv.tvhome`）是正常的，由桌面守护接管。千万不要停用 `com.mitv.tvhome`。建议开 `KEEP_ADB`。
-- **小米 Android 9 低内存机型（`adb shell getprop ro.config.low_ram` 是 `true`，比如 MFTP0）**：系统不许任何第三方通知监听，`allow_listener` 没有输出但不生效，这是正常的，不要反复重试。小米待机时会强停 映湾桌面，1.0.0 起 映湾桌面 改由系统的同步服务在强停后约 30–60 秒拉回来，之后守护会把 ADB 也打开。所以待机超过一分钟再唤醒，直接是 映湾桌面；只待机十几秒就唤醒，会先看到原桌面，最多再等一分钟左右才切回 映湾桌面。测待机时请待机 1 分钟以上，唤醒后等 30 秒再看结果，不要在这期间按主页键或打开别的 App。1.20 及更早的版本在这类电视上待机后回不来。
+- **小米 Android 9 低内存机型（`adb shell getprop ro.config.low_ram` 是 `true`，比如 MFTP0）**：系统不许任何第三方通知监听，`allow_listener` 没有输出但不生效，这是正常的，不要反复重试。小米待机时会强停映湾桌面；系统同步服务会在强停后约 30–60 秒拉起它，之后桌面守护会把 ADB 也打开。所以待机超过一分钟再唤醒，直接是映湾桌面；只待机十几秒就唤醒，会先看到原桌面，最多再等一分钟左右才切回映湾桌面。测待机时请待机 1 分钟以上，唤醒后等 30 秒再看结果，不要在这期间按主页键或打开别的 App。较早版本在这类电视上可能无法从待机恢复。
 - **极米 Android 8（Z6X 第四代等，2GB、`ro.config.low_ram=true`）**：切到别的 App 后约 15–45 秒 映湾桌面 会被固件整进程杀掉，守护随之消失且系统不会重新绑定（`enabled_accessibility_services` 里仍留着守护），通知监听在 low_ram 上也不生效；每次开机固件还会把极米桌面重新写成首选桌面。守护活着时主页键正常，被杀后主页键会停在极米桌面：重跑 `set-home-activity`，或从应用列表打开一次 映湾桌面。开机「应用优化中」（`com.xgimi.upgrade` 的 `AppBootUpdateActivity`）期间内存最紧，映湾桌面 会被杀掉，优化结束可能停在极米。详见 `docs/devices/xgimi-xk03u-android8.md`。
 - **TCL**：如果固件拒绝带 Android Home 类别的 APK，当前版本没有替代构建。停止安装，不要尝试通过多屏互动或其他方式绕过限制；记录型号和完整错误信息。
 - **创维（比如 7T631_T60，Android 13）**：`adb install` 报 `INSTALL_FAILED_USER_RESTRICTED` 时，是固件在校验 adb 安装。先用 `adb shell settings get global verifier_verify_adb_installs` 记下原值，再运行 `adb shell settings put global verifier_verify_adb_installs 0`，然后重新安装（macOS / Linux 重新运行一行命令）。装好后把原值写回去（原值是 `null` 时用 `adb shell settings delete global verifier_verify_adb_installs`），以后升级时再关一次。这条来自用户反馈，没有在创维真机上验证过。
@@ -274,6 +271,6 @@ Android 6、7 没有 `cmd` 时，`disallow_listener` 那条改为：`settings ge
 - **会员和 App 还在吗？** 在。映湾桌面 只换桌面，电视里的 App、账号和会员都不变，从 映湾桌面 里打开即可。小米 / TCL 的会员、小爱同学、小米账号、有线电视都不受影响。
 - **原来的桌面还能用吗？** 能。原来的桌面作为一个 App 留在 映湾桌面 的 App 列表里（小米的 PatchWall 也在，从「桌面」磁贴进入），打开就是原来的界面和推荐内容。小米影视、PatchWall 的内容都在。
 - **开机广告能去掉吗？** 不能。开机广告是固件在 映湾桌面 启动之前播的。
-- **以后怎么升级？** 1.0.0 起，电视上控制中心出现「有新版本」时点「下载并安装」，在系统安装界面确认即可（小米上验证过）。电视不让 App 安装应用时，再运行一次同样的安装命令（Windows 重复第 3 步的 1、2、3、6 条），设置都会保留。
+- **以后怎么升级？** 控制中心出现更新提示时点「下载并安装」，在系统安装界面确认即可。电视不让 App 安装应用时，从[GitHub Releases](https://github.com/weenas/castbay-launcher/releases)重新安装 APK，设置都会保留。
 - **装好了但有地方不对（主页键、待机、开机、信号源、亮度）**：按 https://launcher.castbay.app/zh/adapt.md 给这台电视做适配：自检、当场改能改的、整理成报告。
 - **电视上有问题，想反馈给作者**：macOS / Linux 运行 `curl -fsSL https://launcher.castbay.app/tools/report.sh | TV=<IP> bash`，它只读不改，生成 `aerial-report-<机型>.md`；读一遍。没有电脑时，用手机扫个性化里的二维码，在手机页底部「反馈问题」复制诊断信息。

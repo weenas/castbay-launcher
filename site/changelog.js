@@ -1,8 +1,8 @@
 (() => {
   const lang = document.body.dataset.language === 'en' ? 'en' : 'zh';
   const copy = lang === 'en'
-    ? { loading: 'Loading release notes…', failed: 'Release notes could not be loaded.', empty: 'No published release notes yet.', retry: 'Try again', latest: 'LATEST', releases: n => `${n} releases`, version: v => `Version ${v}`, date: 'Published', index: 'Version index', standard: 'APK', sha: 'SHA-256', previous: 'Previous', next: 'Next', page: (n, total) => `Page ${n} of ${total}` }
-    : { loading: '正在加载版本记录…', failed: '暂时无法加载版本记录。', empty: '还没有已发布的版本记录。', retry: '重试', latest: '最新版本', releases: n => `${n} 个版本`, version: v => `版本 ${v}`, date: '发布时间', index: '版本索引', standard: 'APK', sha: 'SHA-256 校验值', previous: '上一页', next: '下一页', page: (n, total) => `第 ${n} / ${total} 页` };
+    ? { loading: 'Loading release notes…', failed: 'Release notes could not be loaded.', empty: 'No releases yet', retry: 'Try again', latest: 'LATEST', releases: n => `${n} releases`, version: v => `Version ${v}`, date: 'Published', index: 'Version index', standard: 'APK', sha: 'SHA-256', previous: 'Previous', next: 'Next', page: (n, total) => `Page ${n} of ${total}` }
+    : { loading: '正在加载版本记录…', failed: '暂时无法加载版本记录。', empty: '暂无发布记录', retry: '重试', latest: '最新版本', releases: n => `${n} 个版本`, version: v => `版本 ${v}`, date: '发布时间', index: '版本索引', standard: 'APK', sha: 'SHA-256 校验值', previous: '上一页', next: '下一页', page: (n, total) => `第 ${n} / ${total} 页` };
   const list = document.getElementById('release-list');
   const count = document.getElementById('release-count');
   const indexList = document.getElementById('version-index-list');
@@ -162,10 +162,7 @@
   async function load() {
     state(copy.loading, false);
     try {
-      let response = await fetch('/download/notes.json', { cache: 'no-store', headers: { Accept: 'application/json' } });
-      if (!response.ok) {
-        response = await fetch('/changelog-notes.json', { cache: 'no-store', headers: { Accept: 'application/json' } });
-      }
+      const response = await fetch('/changelog-notes.json', { cache: 'no-store', headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
       render(data.releases);

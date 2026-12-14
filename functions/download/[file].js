@@ -4,7 +4,11 @@ export async function onRequestGet(context) {
   const name=aliases[context.params.file];
   if(!name && !["version.txt", "notes.json"].includes(context.params.file)) return context.next();
   const latest=await context.env.TV_STORAGE.get('releases/latest.json');
-  if(!latest) return new Response('Release unavailable',{status:503});
+  if(!latest) {
+    if(context.params.file === "version.txt") return new Response('0',{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-cache'}});
+    if(context.params.file === "notes.json") return new Response(JSON.stringify({releases:[]}),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
+    return new Response('Release unavailable',{status:503});
+  }
   const {tag,notes_key}=await latest.json();
   if(!/^v?\d+(?:\.\d+)+$/.test(tag)) return new Response('Release unavailable',{status:503});
   if(context.params.file === "version.txt") return new Response(tag,{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-cache'}});

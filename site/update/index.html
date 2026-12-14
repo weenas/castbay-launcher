@@ -61,7 +61,7 @@
   </div>
 
   <h2 data-t="tvHead"></h2>
-  <div class="card"><p data-t="tvBody"></p></div>
+  <div class="card"><p data-t="tvBody"></p><p><a href="https://github.com/weenas/castbay-launcher/releases" data-t="releaseLink"></a></p></div>
 
   <h2 data-t="pcHead"></h2>
   <div class="card">
@@ -78,7 +78,7 @@ const T = {
   zh: {
     title: '升级映湾桌面', lang: 'English',
     sub: v => v ? `电视上现在是映湾桌面 ${v}。` : '',
-    tvHead: '在电视上', tvBody: '1.0.0 起，控制中心里出现「有新版本」时，点「下载并安装」，再在系统的安装界面里确认就行。电视不让 App 安装应用时，用下面的方法。',
+    tvHead: '在电视上', tvBody: '暂无新版发布记录。新版本发布后，控制中心会显示更新提示。', releaseLink: '查看 GitHub Releases',
     pcHead: '在电脑上', pcBody: '电脑和电视连同一个网络，在 macOS 或 Linux 的终端里运行（和第一次安装是同一条命令）：',
     pcNote: 'TCL 电视上会弹出多屏互动的提示，选「同意」。Windows 请交给上面的 Agent。',
     aiHead: '交给 Agent（最省事）', aiBody: '复制下面这段，发给能在电脑上运行命令的 Agent，比如：',
@@ -107,13 +107,13 @@ const T = {
 
 请先完整读完安装说明再动手，然后在我的电脑上亲自运行命令，不要只把步骤告诉我。需要我在电视上操作时提醒我。
 最后按说明里的「验收」，把那几条命令的原始输出贴给我。`,
-      keeps: '已经装好的映湾桌面会被同一版本覆盖，App、排列顺序、壁纸和设置都会保留。', notes: '',
+      keeps: '已经装好的映湾桌面会被同一版本覆盖，App、排列顺序、壁纸和设置都会保留。', notes: '', releaseLink: '查看 GitHub Releases',
     },
   },
   en: {
     title: 'Update CastBay Launcher', lang: '中文',
     sub: v => v ? `This TV has CastBay Launcher ${v}.` : '',
-    tvHead: 'On the TV', tvBody: 'From 1.0.0, when Control Center shows New Version, choose Download and Install, then confirm in the system installer. If the TV does not let apps install apps, use one of the ways below.',
+    tvHead: 'On the TV', tvBody: 'No new releases yet. After a release is published, Control Center will show an update notification.', releaseLink: 'View GitHub Releases',
     pcHead: 'On a computer', pcBody: 'On a computer on the same network as the TV, run this in a macOS or Linux terminal (the same command as the first install):',
     pcNote: 'TCL TVs show a 多屏互动 prompt: choose 同意 (Agree). On Windows, hand it to an agent above.',
     aiHead: 'Hand it to an agent (easiest)', aiBody: 'Copy this and give it to an agent that can run commands on your computer, such as:',
@@ -141,7 +141,7 @@ The install guide is here: https://launcher.castbay.app/agent.md
 
 Read the whole guide before you start, then run the commands on my computer yourself rather than telling me the steps. Tell me when I need to do something on the TV.
 Finally, follow the guide's Check step and paste me the raw output of those commands.`,
-      keeps: 'The CastBay Launcher already on the TV is installed over; your apps, layout, wallpaper and settings stay.', notes: '',
+      keeps: 'The CastBay Launcher already on the TV is installed over; your apps, layout, wallpaper and settings stay.', notes: '', releaseLink: 'View GitHub Releases',
     },
   },
 };
