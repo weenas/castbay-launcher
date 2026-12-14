@@ -367,7 +367,7 @@
     <string name="cc_check_updates">检查更新</string>
     <string name="cc_about_version">版本 %1$s</string>
     <string name="privacy_consent_title">帮助改进映湾桌面</string>
-    <string name="privacy_consent_message">是否启用匿名使用统计和崩溃报告？统计包括应用与 Android 版本、电视厂商和型号、屏幕级别、语言及本地报告日期。崩溃报告仅包含异常类型和调用栈，不包含异常消息或用户内容。数据发送至 launcher.castbay.app，不包含账号、广告 ID 或硬件标识符。你可以随时在「控制中心 → 个性化 → 关于」关闭。隐私政策：https://launcher.castbay.app/privacy/</string>
+    <string name="privacy_consent_message">是否启用匿名使用统计和崩溃报告？统计包括应用与 Android 版本、电视厂商和型号、屏幕级别、语言及本地报告日期。崩溃报告仅包含异常类型和调用栈，不包含异常消息或用户内容。数据发送至 cast.weenas.com，不包含账号、广告 ID 或硬件标识符。你可以随时在「控制中心 → 个性化 → 关于」关闭。隐私政策：https://launcher.castbay.app/privacy/</string>
     <string name="privacy_consent_enable">同意并继续</string>
     <string name="privacy_consent_disable">关闭收集并继续</string>
     <string name="privacy_setting_title">匿名统计与崩溃报告</string>

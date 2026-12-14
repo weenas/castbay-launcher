@@ -15,8 +15,8 @@ object LogUpload {
         require(report.size <= 2 * 1024 * 1024) { "Report too large" }
         val id = "TV-${UUID.randomUUID()}"
         var failure: Exception? = null
-        for (base in listOf("https://launcher.castbay.app")) {
-            val connection = URL("$base/api/v1/logs").openConnection() as HttpURLConnection
+        for (base in listOf("https://cast.weenas.com")) {
+            val connection = URL("$base/api/launcher/logs").openConnection() as HttpURLConnection
             try {
                 connection.requestMethod = "POST"
                 connection.connectTimeout = 10_000
