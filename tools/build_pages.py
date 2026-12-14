@@ -61,18 +61,16 @@ def main():
 
     releases = get_json(f"{API}/releases?per_page=12")
     releases = [release for release in releases if not release.get("draft") and not release.get("prerelease")]
-    if not releases:
-        raise SystemExit("No published GitHub releases are available")
-
-    latest = releases[0]
+    latest = releases[0] if releases else None
     download_dir = SITE / "download"
     shutil.rmtree(download_dir, ignore_errors=True)
     download_dir.mkdir(parents=True)
-    apk_assets = [asset for asset in latest.get("assets", []) if asset.get("name") == "castbay-tv.apk"]
-    if not apk_assets:
+    apk_assets = [asset for asset in latest.get("assets", []) if asset.get("name") == "castbay-tv.apk"] if latest else []
+    if latest and not apk_assets:
         raise SystemExit(f"Release {latest.get('tag_name')} has no castbay-tv.apk asset")
-    # APK bytes are served from R2 by Pages Functions, not bundled with the site.
-    (download_dir / "version.txt").write_text(latest["tag_name"], encoding="utf-8")
+    # Zero means there is no published release yet; Pages Functions use the same sentinel.
+    version = latest["tag_name"] if latest else "0"
+    (download_dir / "version.txt").write_text(version, encoding="utf-8")
 
     # The public changelog is curated separately. Never publish GitHub release bodies here:
     # they can contain operational details that do not belong on the product site.
@@ -128,7 +126,8 @@ def main():
     with ThreadPoolExecutor(max_workers=12) as pool:
         list(pool.map(fetch_icon, icon_paths))
 
-    print(f"Prepared Pages output for {latest['tag_name']} ({len(apk_assets)} R2-backed release APKs, {len(icon_paths)} icons)")
+    release_status = latest["tag_name"] if latest else "no published release"
+    print(f"Prepared Pages output for {release_status} ({len(apk_assets)} R2-backed release APKs, {len(icon_paths)} icons)")
 
 
 if __name__ == "__main__":
