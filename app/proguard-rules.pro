@@ -6,3 +6,8 @@
 # Kept, the reference stays in a class that only API 34+ loads.
 -keep class androidx.activity.OnBackPressedDispatcher$Api34Impl { *; }
 -keep class androidx.activity.OnBackPressedDispatcher$Api33Impl { *; }
+
+# Apple Remote's upstream JNI bridge resolves this callback interface by method name.
+-keep class com.corvofeng.fakeatv.AtvNative { *; }
+-keep interface com.corvofeng.fakeatv.AtvNative$Callback { *; }
+-keep class app.orchard.tv.appleremote.AppleRemoteService { *; }

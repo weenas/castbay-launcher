@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a release tag
+        run: test "${{ github.ref_type }}" = tag
+
+      - name: Check out
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android NDK
+        run: sdkmanager "ndk;27.1.12297006"
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Restore release signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          mkdir -p local
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > local/signing.keystore
+          printf 'storeFile=signing.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > local/signing.properties
+
+      - name: Build and test app
+        run: ./gradlew assembleDomesticRelease testDomesticReleaseUnitTest assemblePlayRelease testPlayReleaseUnitTest -x lintVitalAnalyzeDomesticRelease -x lintVitalAnalyzePlayRelease
+
+      - name: Stage launcher APK
+        run: |
+          cp app/build/outputs/apk/domestic/release/app-domestic-release.apk castbay-tv.apk
+
+      - name: Prepare curated release notes
+        run: python3 tools/release-notes.py --version "${GITHUB_REF_NAME}" --format github > release-notes.md
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            castbay-tv.apk
+          body_path: release-notes.md
+          generate_release_notes: false
+

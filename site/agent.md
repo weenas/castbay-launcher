@@ -1,24 +1,24 @@
-# Aerial 安装说明（给 AI Agent）
+# Installing CastBay Launcher (for AI agents)
 
-你在帮用户把 Aerial（开源电视桌面，https://github.com/pengchujin/aerial-tv ）装到 Android 电视上，并让它成为开机进入的桌面。Android 5.0 及以上装完整版，Android 4.0–4.4 装 Aerial Lite，由第 2½ 步的系统版本决定。整个过程通过电脑上的 adb 完成，电视不需要 root。
+You are helping the user install CastBay Launcher on their TV and make it the home screen the TV starts into. CastBay Launcher requires Android 5.0 or later. Everything goes through adb on the user's computer; the TV doesn't need root.
 
-## 规则
+## Rules
 
-1. **亲自在用户电脑上运行命令**，不要只把步骤列给用户。如果你不能执行命令（比如你是手机版或网页版聊天），直接告诉用户：请换成能执行命令的电脑版 Agent（WorkBuddy、豆包电脑版或豆包工作版、千问电脑版、Trae、Claude Code、Codex 等），并在第一次运行命令时允许它执行命令、访问网络。豆包手机版、网页版只会把步骤告诉用户，不会执行。
-2. **不要假装成功。** 每一步都看命令的真实输出；最后必须完成「验收」，把原始输出原样贴给用户，包括 `resolve-activity` 解析到的桌面和 `enabled_accessibility_services` 的内容。没有看到这些输出，就不能说装好了。
-3. **不要卸载、停用任何系统应用**（包括电视原来的桌面），不要删除电视上的任何文件，不要恢复出厂设置。只能删除这次安装自己创建的 `/sdcard/Download/Aerial.apk`。
-4. **只安装 Aerial**（包名 `app.orchard.tv`，Android 4.x 上是 `app.orchard.tv.lite`），APK 只从 aerial.qust.me 或 https://github.com/pengchujin/aerial-tv/releases 下载。不要下载、安装任何其他 App，包括应用商店（当贝市场等）、ADB 开启器、投屏或清理工具，也不要从别的网站找「Aerial」的 APK。按这份说明装不上时，停下来把输出给用户看，不要另找办法往电视上装东西。用户装 Aerial 往往就是想让电视干净，多出任何一个 App 都是在伤害用户。
-5. 重启电视（`adb reboot`）前先征得用户同意。
-6. 需要用户在电视上操作时（允许调试、同意安装），明确告诉用户按遥控器的哪个键。
-7. 失败时把命令和输出原样给用户看，再对照下面的「常见情况」处理。
+1. **Run the commands yourself on the user's computer.** Don't just list steps for the user. If you can't run commands (for example, you are a phone or web chat, including Doubao on a phone), say so and ask the user to switch to a desktop agent that can (Doubao for desktop or Doubao Work, WorkBuddy, Qwen for desktop, Claude Code, Codex, Cursor, Trae and similar), and to allow it to run commands and use the network the first time it asks.
+2. **Don't claim success you haven't seen.** Read the real output of every command, and finish with "Check" below, pasting the raw output to the user, including the home screen `resolve-activity` finds and what `enabled_accessibility_services` contains. Without those outputs, don't say it is installed.
+3. **Don't uninstall or disable any system app** (including the TV's own launcher), don't delete any file on the TV, and don't factory-reset it.
+4. **Install CastBay Launcher and nothing else** (package `com.weenas.tv`), and download its APK only from tv.weenas.com. Don't download or install any other app: no app stores (Dangbei and the like), no ADB enablers, no casting or cleaner tools, and no "CastBay Launcher" APK from any other site. If these steps can't install it, stop and show the user the output; don't find another way to put something on the TV. People often install CastBay Launcher to keep their TV clean, and any extra app works against them.
+5. Ask the user before rebooting the TV (`adb reboot`).
+6. When the user has to do something on the TV (allow debugging, accept an install), tell them exactly which remote buttons to press.
+7. If something fails, show the user the command and its exact output, then check "Common cases" below.
 
-## 第 1 步：准备 adb
+## Step 1: Get adb
 
-先运行 `adb version`。有输出就跳到第 2 步。
+Run `adb version`. If it prints a version, go to step 2.
 
-没有 adb 时，下载 Google 的 platform-tools（`dl.google.com` 在国内可以访问），解压后用里面的 adb：
+Otherwise download Google's platform-tools and use the adb inside:
 
-- **Windows**（PowerShell）：
+- **Windows** (PowerShell):
   ```powershell
   cd $env:USERPROFILE
   curl.exe -fL -o platform-tools.zip https://dl.google.com/android/repository/platform-tools-latest-windows.zip
@@ -26,310 +26,254 @@
   $env:Path = "$env:USERPROFILE\platform-tools;$env:Path"
   adb version
   ```
-- **macOS**：`brew install android-platform-tools`；没有 Homebrew 时可以跳过，第 3 步的一行命令会自己下载 adb。
-- **Linux**：用系统的包管理器装 `adb` 或 `android-tools`；或者跳过，第 3 步的一行命令会自己下载。
+- **macOS**: `brew install android-platform-tools`. Without Homebrew, skip this: the one-line installer in step 3 downloads adb itself.
+- **Linux**: install `adb` or `android-tools` from the package manager, or skip this as on macOS.
 
-## 第 2 步：连接电视
+## Step 2: Connect to the TV
 
-电脑和电视要在同一个网络。用户给你的电视 IP 记为 `<IP>`。
+The computer and the TV must be on the same network. The TV's IP address from the user is `<IP>` below.
 
 ```
 adb connect <IP>:5555
 adb devices
 ```
 
-`adb devices` 里这台电视后面是 `device` 才算连上。
+The TV is connected once `adb devices` lists it as `device`.
 
-- **`unauthorized`**：电视上弹出了「允许 USB 调试吗？」，请用户选「允许」并勾选「始终允许」，再运行一次 `adb devices`。Android 4.0–4.2.1 没有这个弹窗，不用等。
-- **`failed to connect` / `Connection refused` / 超时**：电视的 ADB 调试没打开，或 IP 不对。让用户按下表打开，再试：
-- **5555 连不上、电视里只有「无线调试」没有 USB 调试**（索尼 BRAVIA Android 14、TCL Q9M / Q10L 等 Android 11+ 机型）：这类固件要先配对。让用户在电视上打开 开发者选项 → 无线调试 → **使用配对码配对设备**，要来两组 IP:端口和 6 位配对码——一组在配对码屏幕上，一组在无线调试主屏幕上（两个端口不一样，每次进这个页面都会变）。然后运行 `adb pair <配对屏IP:端口> <配对码>`，成功后 `adb connect <主屏IP:端口>`，`adb devices` 显示 `device` 后马上 `adb tcpip 5555`，再 `adb connect <IP>:5555`，以后就不用再配对。新版 `install.sh` 会引导整个过程（交互输入，或先设 `ADB_PAIR=<ip:端口> ADB_CODE=<配对码> ADB_CONNECT=<ip:端口>` 再运行）。部分 TCL 固件（Q10M、鹤 7 Pro）没有配对码入口，只能用数据线把电视连上电脑执行一次 `adb tcpip 5555`。
+- **`unauthorized`**: the TV is asking "Allow USB debugging?". Ask the user to choose Allow and check Always allow, then run `adb devices` again. Android 4.0-4.2.1 has no such prompt; don't wait for it.
+- **`failed to connect`, `Connection refused` or a timeout**: ADB debugging is off on the TV, or the IP is wrong. Ask the user to turn it on as below, then try again. Menus on Chinese firmware are in Chinese, so their names are in brackets.
+- **Port 5555 will not connect and the TV only offers "Wireless debugging"** (Sony BRAVIA on Android 14, TCL Q9M / Q10L and other Android 11+ models): these firmwares pair first. Ask the user to open Developer options → Wireless debugging → **Pair device with pairing code** on the TV, and read you two IP:port pairs plus the 6-digit code — one pair from the pairing screen, one from the main wireless-debugging screen (the ports differ and change every time the screen is opened). Then run `adb pair <pair-screen-ip:port> <code>`, after it succeeds `adb connect <main-screen-ip:port>`, and once `adb devices` lists `device`, run `adb tcpip 5555` right away followed by `adb connect <IP>:5555` — later runs need no pairing. The new `install.sh` walks through this (interactive prompts, or set `ADB_PAIR=<ip:port> ADB_CODE=<code> ADB_CONNECT=<ip:port>` before running). Some TCL firmwares (Q10M, 鹤 7 Pro) have no pairing-code entry; there a USB cable to a computer and one `adb tcpip 5555` is the only way in.
 
-| 电视 | 怎么打开 ADB |
+| TV | How to turn on ADB |
 |---|---|
-| 小米 / Redmi | 设置 → 关于 → **产品型号**，连续按确认键，直到提示进入开发者模式。再到 设置 → 账号与安全，打开 **ADB 调试** 和 **安装未知来源的应用** |
-| TCL / 雷鸟 | 设置 → 关于 → **本机信息**，依次按遥控器 **上、下、左、右**（间隔不超过 1 秒），底部出现「更多」，在里面打开 **ADB** |
-| OPPO 电视（含 S1） | 设置 → 系统 → 关于本机 → **设备型号**，依次按 **上、上、右、右**，再按确认；然后到 设置 → 系统 → **开发者选项**，打开 **USB 调试**（有的机型叫 ADB 调试）。用户反馈；ColorOS TV 在 OPPO K9 上验证过 |
-| 海尔 / 模卡（MOOKA） | 按**电视机身**上的信号源键，弹出信号源菜单后，用遥控器依次按 **左、左、上、右**，进入「海尔工厂菜单」，把 **ADB 调试开关** 设为开（有的机型在第二页 Other Option → adb debug）。只改这一项，别动其他选项，尤其不要选「工厂复位」。（ZNDS 用户反馈，模卡 U65H3 等，未验证） |
-| 极米 H3 | 设置里没有开发者选项。请用户在手机上下载第三方 ADB 开启器 APK，用极米手机 App 上传并安装，打开一次。做法见 `docs/devices/xgimi-h3.md`。不要代用户下载或运行该工具。5555 显示为 `device` 后再继续安装 |
-| 极米 Z7X | 设置里没有开发者选项。请用户自己用 U 盘安装第三方 ADB 开启器并打开一次，做法见 `docs/devices/xgimi-z7x.md`。不要代用户下载或运行该工具。5555 显示为 `device` 后再继续安装 |
-| 海信 / Vidda（VIDAA） | 普通设置里看不到开发者选项，要先进工厂菜单。设置 → 声音，关闭 **杜比全景声**；再到 设置 → 声音 → 专业音响设置 → **声音平衡**，进入滑块后快速交替按 **确认** 和 **菜单**，左上角出现绿色 **M** 后按 **菜单** 打开工厂菜单；在 **选项** 里把 **To Fac** 从 `U` 改成 `M`，关机重启。只改这一项，别动其他选项。重启后如果停在搜台页面，按主页键再按菜单，把开机信号源改成主页。然后到 设置 → 全部设置，连续按 **菜单** 打开原生设置（有的机型在 设置 → 关于 → 本机信息）；关于手机 → 连续按 **版本号**，再到 系统 → **开发者选项**，打开 **USB 调试** 和 **无线调试**。不同机型的菜单可能不同，见 `docs/devices/adb-by-brand.md`。**开始前先把风险告诉用户、得到同意**：工厂菜单里有清空数据、调屏参的选项，按错会出事；教程原作者说反复改 To Fac 可能让 USB 失灵，要全部重置电视（清掉设置和数据）才恢复，所以只改一次 |
-| 原生 Android TV / Google TV、索尼等 | 设置 → 设备偏好设置 → 关于 → 连续按 **内部版本号**（Build，不是「Android 版本」，按错了会出彩蛋，按返回键退出即可）7 次，再到开发者选项打开 **USB 调试**（也可能叫「网络调试」） |
+| Xiaomi / Redmi | Settings (设置) → About (关于) → press OK on **Model** (产品型号) until it says developer mode is on. Then Settings → Account & Security (账号与安全): turn on **ADB debugging** (ADB 调试) and **Install unknown apps** (安装未知来源的应用) |
+| TCL / FFALCON | Settings (设置) → About (关于) → **Device info** (本机信息), then press **Up, Down, Left, Right**, less than a second apart. A **More** (更多) group appears at the bottom; turn on **ADB** there |
+| OPPO TVs (S1 included) | Settings (设置) → System (系统) → About (关于本机) → **Model** (设备型号), press **Up, Up, Right, Right**, then OK. Then Settings → System → **Developer options** (开发者选项) and turn on **USB debugging** (USB 调试, sometimes called ADB debugging). From user reports; verified on the ColorOS TV in OPPO K9 |
+| Haier / MOOKA | Press the **Input/Source button on the TV itself**; while the source menu is open, press **Left, Left, Up, Right** on the remote. In the factory menu (海尔工厂菜单) set **ADB 调试开关** (ADB debugging) to on (some models: second page, Other Option → adb debug). Change nothing else, and never pick 工厂复位 (factory reset). (User reports, e.g. MOOKA U65H3; not verified) |
+| XGIMI H3 | There is no developer-options entry. Ask the user to download the third-party ADB enabler APK on a phone, then upload and install it with the XGIMI phone app and open it once. See `docs/devices/xgimi-h3.md`. Do not download or run that tool for them. Continue only after port 5555 shows `device` |
+| XGIMI Z7X | There is no developer-options entry. Ask the user to install a third-party ADB enabler from a USB drive and open it once. See `docs/devices/xgimi-z7x.md`. Do not download or run that tool for them. Continue only after port 5555 shows `device` |
+| Hisense / Vidda (VIDAA) | Developer options do not show in the normal settings, so go through the factory menu first. Settings (设置) → Sound (声音): turn off **Dolby Atmos** (杜比全景声). Then Settings → Sound → Pro audio settings (专业音响设置) → **Balance** (声音平衡): on the slider, quickly alternate **OK** and **Menu** until a green **M** shows at the top left, then press **Menu** for the factory menu. Under **Options** (选项) change **To Fac** from `U` to `M` and restart. Change nothing else. If it then stops on the channel search page, press Home, then Menu, and set the power-on source to Home (主页). Then Settings → All settings (全部设置): press **Menu** repeatedly for the stock Android settings (on some models from Settings → About → Device info). About phone → press **Build number** repeatedly, then System → **Developer options**: turn on **USB debugging** and **Wireless debugging**. Menus differ between models; see `docs/devices/adb-by-brand.md`. **Tell the owner the risk first and get their go-ahead**: the factory menu also wipes data and changes panel settings if pressed wrong, and the tutorial's author says changing To Fac repeatedly can stop USB working until a full reset of the TV (which clears its settings and data), so change it once only |
+| Android TV / Google TV, Sony and others | Settings → Device Preferences → About → press **Build** 7 times (not Android version, which shows an Easter egg; press Back to leave it), then turn on **USB debugging** in Developer options (sometimes called Network debugging) |
 
-电视的 IP 一般在 设置 → 网络 → 已连接的网络 里（OPPO S1 在这一页最下面）。
+The TV's IP address is usually under Settings → Network → the connected network (at the bottom of that page on OPPO S1).
 
-**打不开 ADB 的机型**：老乐视、荣耀智慧屏、老康佳（看不到版本号）等，目前没有办法，直接告诉用户不支持，不要反复尝试。
+**TVs that cannot open ADB**: old LeTV sets, Honor Vision, old Konka models (no version number to tap) and similar. There is no way yet; tell the user it is not supported and don't keep trying.
 
-**用户没有电脑**：有用户用手机上的「甲壳虫 ADB 助手」「超级小爱」装成功过，本项目没有逐一实测。可以让用户照本说明第 2、3 步在手机上操作（手机 ADB 工具一般不能执行全部命令），装好后尽量再用电脑或你跑一遍「验收」。
+**Users without a computer**: some users installed CastBay Launcher with the phone apps 甲壳虫 ADB 助手 (Beetle ADB) and 超级小爱 (Super Xiaoai); we have not tested each one. They can follow steps 2 and 3 here on a phone (phone ADB tools usually can't run every command); once installed, run "Check" again from a computer or an agent where possible.
 
-## 第 2½ 步：看系统版本（必须）
+## Step 2½: Check the Android version (required)
 
 ```
 adb shell getprop ro.build.version.sdk
 adb shell getprop ro.build.version.release
 ```
 
-Aerial 有两个版本，**按第一条的数字选，只装对应的那一个**：
+CastBay Launcher requires **Android 5.0 or later** (SDK 21+). If the SDK number is below 21, tell the user that this TV is not supported and stop.
+- **No output, or an error**: find out why first (is the connection still there, does `adb devices` say `device`); don't guess the version.
 
-- **21 及以上**（Android 5.0+）：装完整版 Aerial（包名 `app.orchard.tv`），继续第 3 步。**不要装 `aerial-lite.apk`**：系统不会拦它，但装上会多出一个桌面候选，可能让电视清掉现在的默认桌面。
-- **14–20**（Android 4.0–4.4）：装 Aerial Lite（包名 `app.orchard.tv.lite`），**跳过第 3 步和后面的「验收」**，改做下面的「Android 4.0–4.4：装 Aerial Lite」。完整版在这些电视上装不上（`INSTALL_FAILED_OLDER_SDK`）。
-- **小于 14**（Android 3.x 及更老）：不支持，直接告诉用户。
-- **没有输出或报错**：先弄清原因（连接是否还在、`adb devices` 是否是 `device`），不要猜版本。
+## Step 3: Install
 
-## 第 3 步：安装
+This step and "Check" are for Android 5.0 and later only.
 
-这一步和后面的「验收」只适用于 Android 5.0 及以上。
-
-### macOS / Linux：一行命令
+### macOS / Linux: one command
 
 ```bash
-curl -fsSL https://aerial.qust.me/install.sh | KEEP_ADB=1 TV=<IP> bash
+curl -fsSL https://tv.weenas.com/install.sh | KEEP_ADB=1 TV=<IP> bash
 ```
 
-脚本会下载最新版、安装、授权、接管桌面和屏保，结尾打印结果。用户不想让 Aerial 保持 ADB 常开时去掉 `KEEP_ADB=1`。
+The script downloads the latest release, installs it, grants permissions, takes over Home and the screensaver, and prints the result. Leave out `KEEP_ADB=1` if the user doesn't want CastBay Launcher to keep ADB debugging on.
 
-- 输出提示固件拒绝安装桌面类 App 时，在最后加 `-s guard` 再运行一次。
-- **TCL** 会显示「Pushing Aerial through 多屏互动」：请用户看电视右上角的「多屏互动：正在发起应用推送」提示，**先按遥控器「右」选中「同意」，再按确认**。
+- If the firmware refuses apps that declare Android's Home category, this release has no alternate build. Stop; do not try to bypass the firmware restriction. Record the TV model and full error for the project.
 
-跑完后去做「验收」。
+Then do "Check".
 
-### Windows：逐条运行
+### Windows: one command at a time
 
-在 PowerShell 里运行（`adb` 是第 1 步准备好的）。下面的 `adb shell "..."` 在电视上执行，Windows 和 macOS 写法一样。
+Run these in PowerShell, with the adb from step 1. Everything inside `adb shell "..."` runs on the TV, so it's the same on every computer.
 
-1. 下载 APK：
+1. Download the APK:
    ```powershell
-   curl.exe -fL -o aerial-standard.apk https://aerial.qust.me/download/aerial-standard.apk
+   curl.exe -fL -o castbay-tv.apk https://tv.weenas.com/download/castbay-tv.apk
    ```
-   官网下载失败时改用 `https://github.com/pengchujin/aerial-tv/releases/latest/download/aerial-standard.apk`。
 
-2. 安装：`adb install -r aerial-standard.apk`，输出 `Success` 继续。失败时：
-   - 输出里有 **`INSTALL_FAILED_VERIFICATION_FAILURE`**，或者 `install apk has be disabled from pm`（TCL 安卓 5.1）：这是 TCL，它拒绝一切 adb 安装。按下面「TCL 安装」处理，装好后从第 3 条继续。
-   - 输出里有 **`INSTALL_FAILED_USER_RESTRICTED`**（创维等）：见「常见情况」里的创维一条，处理后再装。
-   - 输出里有 **`INSTALL_PARSE_FAILED_INCONSISTENT_CERTIFICATES`** 或 `INSTALL_FAILED_UPDATE_INCOMPATIBLE`：电视上的 Aerial 是别人用另一把钥匙签的，不能覆盖。先问户主：卸载（`adb uninstall app.orchard.tv`）会丢掉它的设置、壁纸和照片，同意后再装。有的固件（TCL 安卓 5.1）失败时 `adb` 照样返回 0，只看输出里有没有 `Success`。
-   - 其他失败（比如固件不许装桌面类 App，OPPO 电视报 `INSTALL_FAILED_DUPLICATE_PERMISSION: App installation is banned, because of launcher categories`）：改用 `aerial-guard.apk`（同一个地址，把 `standard` 换成 `guard`）再装。
+2. Install it: `adb install -r castbay-tv.apk`. Go on when it prints `Success`. If it fails:
+   - With **`INSTALL_FAILED_VERIFICATION_FAILURE`**, or `install apk has be disabled from pm` (TCL on Android 5.1): this is a TCL, which refuses every adb install. Follow "TCL" below, then continue from item 3.
+   - With **`INSTALL_FAILED_USER_RESTRICTED`** (Skyworth and others): see the Skyworth entry under "Common cases", then install again.
+   - With **`INSTALL_PARSE_FAILED_INCONSISTENT_CERTIFICATES`** or `INSTALL_FAILED_UPDATE_INCOMPATIBLE`: the CastBay Launcher on the TV was signed with someone else's key and cannot be updated in place. Ask the owner first: uninstalling it (`adb uninstall com.weenas.tv`) drops its settings, wallpapers and photos. Some firmwares (TCL, Android 5.1) exit 0 on a failed install, so go by the `Success` line only.
+   - If the firmware refuses apps that declare Android's Home category, this release has no alternate build. Stop; do not try to bypass the firmware restriction. Record the TV model and full error for the project.
 
-3. 授予只有 adb 能给的权限（某条报错可以忽略，继续下一条）：
+3. Grant the permissions only adb can grant. If one fails, go on with the next:
    ```
-   adb shell pm grant app.orchard.tv android.permission.ACCESS_FINE_LOCATION
-   adb shell pm grant app.orchard.tv android.permission.WRITE_SECURE_SETTINGS
-   adb shell appops set app.orchard.tv SYSTEM_ALERT_WINDOW allow
-   adb shell appops set app.orchard.tv WRITE_SETTINGS allow
-   adb shell appops set app.orchard.tv REQUEST_INSTALL_PACKAGES allow
-   adb shell appops set app.orchard.tv GET_USAGE_STATS allow
-   adb shell appops set app.orchard.tv android:get_usage_stats allow
-   adb shell appops set app.orchard.tv ACCESS_RESTRICTED_SETTINGS allow
-   adb shell cmd notification allow_listener app.orchard.tv/app.orchard.tv.guard.RevivalListener
-   adb shell appops set app.orchard.tv APP_AUTO_START allow
-   adb shell appops set app.orchard.tv APP_ASSOC_START allow
-   adb shell appops set app.orchard.tv AUTO_START allow
-   adb shell appops set app.orchard.tv ASSOC_START allow
+   adb shell pm grant com.weenas.tv android.permission.ACCESS_FINE_LOCATION
+   adb shell pm grant com.weenas.tv android.permission.WRITE_SECURE_SETTINGS
+   adb shell appops set com.weenas.tv SYSTEM_ALERT_WINDOW allow
+   adb shell appops set com.weenas.tv WRITE_SETTINGS allow
+   adb shell appops set com.weenas.tv REQUEST_INSTALL_PACKAGES allow
+   adb shell appops set com.weenas.tv GET_USAGE_STATS allow
+   adb shell appops set com.weenas.tv android:get_usage_stats allow
+   adb shell appops set com.weenas.tv ACCESS_RESTRICTED_SETTINGS allow
+   adb shell cmd notification allow_listener com.weenas.tv/com.weenas.tv.guard.RevivalListener
+   adb shell appops set com.weenas.tv APP_AUTO_START allow
+   adb shell appops set com.weenas.tv APP_ASSOC_START allow
+   adb shell appops set com.weenas.tv AUTO_START allow
+   adb shell appops set com.weenas.tv ASSOC_START allow
    ```
-   Android 6、7 没有 `cmd`，部分 Android 8 固件也没有 `cmd notification`（极米 Z6X 第四代报 `No shell command implementation.`）：先运行 `adb shell settings get secure enabled_notification_listeners`。输出是 `null` 或空的，运行 `adb shell settings put secure enabled_notification_listeners app.orchard.tv/app.orchard.tv.guard.RevivalListener`；否则把 `:app.orchard.tv/app.orchard.tv.guard.RevivalListener` 加在原值后面再 `settings put`，原有的不要删。乐视等会在后台强停 App 的固件靠它把 Aerial 拉回来（#1127）。
-   最后四条 `appops` 只有 TCL / 雷鸟认（不同固件认其中两条），别的电视报错是正常的。
-   `ACCESS_RESTRICTED_SETTINGS` 只有 Android 13 及以上认：用文件装的 App 在这些系统上开不了无障碍，守护会一直被关掉（#811 #829）。
-   TCL / 雷鸟（装有 `com.tcl.ttvs`，或 `adb shell settings get system boot_app_componentname` 已经有值）：先把 `boot_app_mode`、`boot_app_componentname` 两项的原值告诉用户并记下，再运行下面两条，开机第一个画面就是 Aerial，不再先出 TCL 桌面（#1185）。`boot_app_mode` 原来有值就只改第二条：
+   Android 6 and 7 have no `cmd`, and some Android 8 firmwares have no `cmd notification` either (XGIMI Z6X Gen 4 prints `No shell command implementation.`): run `adb shell settings get secure enabled_notification_listeners` first. If it prints `null` or nothing, run `adb shell settings put secure enabled_notification_listeners com.weenas.tv/com.weenas.tv.guard.RevivalListener`; otherwise append `:com.weenas.tv/com.weenas.tv.guard.RevivalListener` to the value and `settings put` that, keeping what was there. Firmwares that force-stop apps in the background, LeTV's among them, rely on it to bring CastBay Launcher back (issue #1127).
+   The last four app ops exist only on TCL and FFALCON (each firmware knows two of them); elsewhere they fail, which is fine.
+   `ACCESS_RESTRICTED_SETTINGS` exists from Android 13 only: there an app installed from a file may not switch its accessibility service on, and Home Guard kept going off (#811 #829).
+   TCL and FFALCON (`com.tcl.ttvs` installed, or `adb shell settings get system boot_app_componentname` already has a value): tell the user the current values of `boot_app_mode` and `boot_app_componentname` and note them, then run the two lines below. CastBay Launcher is then the first screen after power-on, with no TCL launcher first (#1185). If `boot_app_mode` already has a value, run the second line only:
    ```
    adb shell settings put system boot_app_mode boot_launcher
-   adb shell settings put system boot_app_componentname app.orchard.tv/.MainActivity
+   adb shell settings put system boot_app_componentname com.weenas.tv/.MainActivity
    ```
 
-   再启动一次 Aerial，等 5 秒后编译（要几十秒，让 Aerial 在电视上更流畅；有的电视要先启动过一次，编译才有效）：
+   Start CastBay Launcher once, wait 5 seconds, then compile it (takes up to a minute and makes CastBay Launcher run smoothly on the TV; on some TVs the compile only works after CastBay Launcher has started once):
    ```
-   adb shell am start -W -n app.orchard.tv/.MainActivity
-   adb shell cmd package compile -m speed -f app.orchard.tv
+   adb shell am start -W -n com.weenas.tv/.MainActivity
+   adb shell cmd package compile -m speed -f com.weenas.tv
    ```
-   `-f` 在 Android 8 上可能报 `RuntimeException: Can't create handler inside thread that has not called Looper.prepare()`；去掉 `-f` 重跑即可（极米 Z6X 第四代实测，编译结果仍是 `compilation_filter=speed`）。
+   On Android 8, `-f` may fail with `RuntimeException: Can't create handler inside thread that has not called Looper.prepare()`; run the same line without `-f` (tested on XGIMI Z6X Gen 4, still gives `compilation_filter=speed`).
 
-4. 屏保：运行 `adb shell settings get secure screensaver_enabled`。结果是 `1` 时再运行：
+4. Screensaver: run `adb shell settings get secure screensaver_enabled`. If it prints `1`, also run:
    ```
-   adb shell settings put secure screensaver_components app.orchard.tv/app.orchard.tv.dream.AerialDream
-   adb shell am broadcast -a app.orchard.tv.CONFIG -n app.orchard.tv/.guard.ConfigReceiver --ez own_screensaver true
-   ```
-
-5. 保持 ADB 常开（用户同意时；小米待机唤醒后会自己关掉 ADB，开了这项以后升级更方便）：
-   ```
-   adb shell am broadcast -a app.orchard.tv.CONFIG -n app.orchard.tv/.guard.ConfigReceiver --ez keep_adb true
+   adb shell settings put secure screensaver_components com.weenas.tv/com.weenas.tv.dream.AerialDream
+   adb shell am broadcast -a com.weenas.tv.CONFIG -n com.weenas.tv/.guard.ConfigReceiver --ez own_screensaver true
    ```
 
-6. 启动 Aerial：`adb shell am start -W -n app.orchard.tv/.MainActivity`，输出里要有 `Status: ok`。
+5. Keep ADB on, if the user wants it (Xiaomi turns ADB off after standby; this makes later updates easier):
+   ```
+   adb shell am broadcast -a com.weenas.tv.CONFIG -n com.weenas.tv/.guard.ConfigReceiver --ez keep_adb true
+   ```
 
-7. 设为默认桌面（装的是 guard 版时跳过；**小米也跳过**：`adb shell pm path com.mitv.tvhome` 有输出就是小米。有的小米 Android 9 会真的接受这一步，之后短按电源键不再息屏，见 #848，小米交给下一步的桌面守护）：
-   ```
-   adb shell cmd role add-role-holder --user 0 android.app.role.HOME app.orchard.tv
-   ```
-   报错时改用 `adb shell cmd package set-home-activity --user 0 app.orchard.tv/.MainActivity`。小米、TCL 等固件会无视这一步，没关系，下一步的桌面守护会接管。
+6. Start CastBay Launcher: `adb shell am start -W -n com.weenas.tv/.MainActivity`. The output must include `Status: ok`.
 
-   **海信 VIDAA**：先运行 `adb shell getprop persist.vt.use_home_pkg`。有输出（比如 `com.jamdeo.tv.vod`）且不是 `app.orchard.tv` 时，记下原值并改成 Aerial：
+7. Make it the default home screen (**skip this on Xiaomi**: `adb shell pm path com.mitv.tvhome` prints a line there. Some Xiaomi Android 9 sets do take it, and the short press of the power key then no longer puts the TV to sleep, issue #848; Home Guard in the next item takes over on Xiaomi):
    ```
-   adb shell settings put global aerial_vt_home_pkg <原值>
-   adb shell setprop persist.vt.use_home_pkg app.orchard.tv
+   adb shell cmd role add-role-holder --user 0 android.app.role.HOME com.weenas.tv
    ```
-   没有输出时，再看 `adb shell pm path com.jamdeo.tv.vod`：有输出（海信，原桌面是聚好看）就记 `-` 表示原来是空的，同样改成 Aerial：
+   If that fails, use `adb shell cmd package set-home-activity --user 0 com.weenas.tv/.MainActivity`. Xiaomi, TCL and other firmwares ignore this; Home Guard in the next item takes over there.
+
+   **Hisense VIDAA**: first run `adb shell getprop persist.vt.use_home_pkg`. If it prints something (e.g. `com.jamdeo.tv.vod`) other than `com.weenas.tv`, keep the old value and point it at CastBay Launcher:
+   ```
+   adb shell settings put global aerial_vt_home_pkg <old value>
+   adb shell setprop persist.vt.use_home_pkg com.weenas.tv
+   ```
+   If it prints nothing, check `adb shell pm path com.jamdeo.tv.vod`: if that prints a line (Hisense, with 聚好看 as its launcher), keep `-` for "was empty" and point it at CastBay Launcher the same way:
    ```
    adb shell settings put global aerial_vt_home_pkg -
-   adb shell setprop persist.vt.use_home_pkg app.orchard.tv
+   adb shell setprop persist.vt.use_home_pkg com.weenas.tv
    ```
-   两个都没有输出就跳过，其他电视没有这个属性。
+   If both print nothing, skip this; other TVs don't have the property.
 
-   海信 VIDAA 并且是 Android 11 及以上（`adb shell getprop ro.build.version.sdk` ≥ 30，装有 `com.jamdeo.tv.vod`）：再看 `adb shell getprop persist.sys.boot.source_pkg`，没有输出时运行下面两条，开机直接进 Aerial（只设上面那个属性时，冷开机几分钟里聚好看会反复抢前台，#1274 #1495 #1727；安卓 11 的 Vidda X75 Ultra 也有效，#1788）；有输出就不改：
+   Hisense VIDAA on Android 11 or later (`adb shell getprop ro.build.version.sdk` is 30 or more, `com.jamdeo.tv.vod` installed): also check `adb shell getprop persist.sys.boot.source_pkg`. If it prints nothing, run the two lines below so the TV powers on straight into CastBay Launcher (with only the property above, 聚好看 kept taking the front for minutes after a cold boot, #1274 #1495 #1727; it works on the Android 11 Vidda X75 Ultra too, #1788); if it prints something, leave it:
    ```
    adb shell settings put global aerial_boot_source_pkg -
-   adb shell setprop persist.sys.boot.source_pkg app.orchard.tv
+   adb shell setprop persist.sys.boot.source_pkg com.weenas.tv
    ```
 
-8. 桌面守护：Aerial 启动时会自己打开它。运行 `adb shell settings get secure enabled_accessibility_services`，结果里应该有 `app.orchard.tv/app.orchard.tv.guard.HomeGuardService`。没有时手动加上，**保留原来的内容**，用冒号连接：
+8. Home Guard: CastBay Launcher turns it on when it starts. Run `adb shell settings get secure enabled_accessibility_services`; the result should include `com.weenas.tv/com.weenas.tv.guard.HomeGuardService`. If it doesn't, add it, **keeping what is already there**, joined with a colon:
    ```powershell
-   adb shell "settings put secure enabled_accessibility_services '<原来的值>:app.orchard.tv/app.orchard.tv.guard.HomeGuardService'"
+   adb shell "settings put secure enabled_accessibility_services '<previous value>:com.weenas.tv/com.weenas.tv.guard.HomeGuardService'"
    adb shell settings put secure accessibility_enabled 1
    ```
-   原来的值是 `null` 或空时，只写 `app.orchard.tv/app.orchard.tv.guard.HomeGuardService`。在 PowerShell 里，原来的值中如果有 `$`，要写成 `` `$ ``。
+   If the previous value is `null` or empty, write `com.weenas.tv/com.weenas.tv.guard.HomeGuardService` alone. In PowerShell, write any `$` in the previous value as `` `$ ``.
 
-   有的固件上 `settings` 命令会卡住不返回（腾讯极光盒子 6 / Q5043，等 120 秒后断开）：那就跳过这一步，改用 `adb shell dumpsys accessibility` 看 `Enabled services` 里有没有 Aerial，Aerial 拿到授权后会自己打开守护。
+   On some firmwares the `settings` command hangs and never returns (Tencent Aurora Box 6 / Q5043: cut off after 120 s). Skip this item there and check `adb shell dumpsys accessibility` for CastBay Launcher under `Enabled services` instead: once granted, CastBay Launcher turns Home Guard on itself.
 
-### TCL 安装（adb 装不上时）
+### TCL and other firmware that refuses launcher apps
 
-TCL 只能通过电视自带的「多屏互动」安装，要用 guard 版。macOS / Linux 的一行命令会自动处理，Windows 上需要 Python 3（`python --version`；没有就让用户先装 Python）：
+The retired Guard APK omitted Android's Home category. The current release has a single launcher APK and does not support firmware that refuses Home-category apps. Stop when installation is refused; do not use 多屏互动, sideload workarounds, or another app to bypass the firmware restriction. Report the TV model and exact error to the project.
 
-```powershell
-mkdir aerial-tcl; cd aerial-tcl
-curl.exe -fL -o Aerial.apk https://aerial.qust.me/download/aerial-guard.apk
-curl.exe -fL -o tcast-push.py https://aerial.qust.me/tools/tcast-push.py
-adb reverse tcp:8765 tcp:8765
-Start-Process python -ArgumentList '-m','http.server','8765','--bind','127.0.0.1' -WindowStyle Hidden
-python tcast-push.py <IP> http://127.0.0.1:8765/Aerial.apk app.orchard.tv Aerial 0 180
-```
+## Check (required)
 
-运行最后一条后，请用户在电视右上角的提示里**先按「右」再按确认，选「同意」**。脚本打印装好后，结束 `python -m http.server` 进程，运行 `adb reverse --remove tcp:8765`，再回到上面 Windows 第 3 条。
-
-电视上没有多屏互动时：`adb push Aerial.apk /sdcard/Download/Aerial.apk`，再请用户用电视上**已有的**文件管理器或当贝市场的「本地安装」打开它安装。电视上没有这类应用时，停下来告诉用户，**不要去下载安装当贝市场或其他应用商店**。
-
-## Android 4.0–4.4：装 Aerial Lite
-
-只在第 2½ 步的数字是 14–20 时做这一节。Lite 是第一版（1.0），测试版，还没在真实的 4.x 电视上测过，告诉用户这一点。它**没有桌面守护**：主页键交给系统的「使用哪个应用」选择框，选一次「始终」就行；固件把主页键锁死在自家桌面时，只能从应用列表打开 Lite，不能说成「接管成功」。4.x 的 shell 里通常没有 `grep`，下面的过滤都在电脑上做（macOS / Linux 用 `grep`，Windows 用 `findstr`）。
-
-**macOS / Linux**：和完整版是同一行命令，脚本看到 4.x 会自己装 Lite：
-
-```bash
-curl -fsSL https://aerial.qust.me/install.sh | TV=<IP> bash
-```
-
-**Windows** 逐条运行：
-
-```powershell
-curl.exe -fL -o aerial-lite.apk https://aerial.qust.me/download/aerial-lite.apk
-adb install -r aerial-lite.apk
-adb shell pm grant app.orchard.tv.lite android.permission.WRITE_SECURE_SETTINGS
-adb shell am start -n app.orchard.tv.lite/.HomeActivity
-```
-
-官网下载失败时改用 `https://github.com/pengchujin/aerial-tv/releases/latest/download/aerial-lite.apk`。`adb install` 要输出 `Success`。第三条用来调亮度，Android 4.0 会报错，忽略即可。
-
-**设为桌面**：4.x 没有能从命令行设默认桌面的办法。请用户**按遥控器的主页键**，系统问「使用哪个应用」时选 **Aerial Lite**，再选「**始终**」（有的系统叫「总是」「设为默认」）。
-
-**验收（必须做）**，把原始输出贴给用户：
+Run each of these and paste the **raw output** to the user:
 
 ```
-adb shell dumpsys package app.orchard.tv.lite | grep versionName
-adb shell input keyevent 3
-adb shell "sleep 5; dumpsys window" | grep mCurrentFocus
-```
-
-（Windows 把 `grep` 换成 `findstr`。）第 1 条有 `versionName`：已安装。第 3 条包含 `app.orchard.tv.lite`：按主页键进入 Lite，装好了。第 3 条是原桌面或系统的选择框时，请用户再用实体遥控器按一次主页键并选「始终」，然后只重跑第 3 条；还不是，就如实告诉用户这台电视的固件不让换桌面，Lite 只能从应用列表打开。
-
-**还原**：请用户在电视上 设置 → 应用 → Aerial Lite → **清除默认设置**；要卸载时 `adb uninstall app.orchard.tv.lite`。
-
-## 验收（必须做）
-
-逐条运行，把**原始输出**贴给用户：
-
-```
-adb shell "dumpsys package app.orchard.tv | grep versionName"
+adb shell "dumpsys package com.weenas.tv | grep versionName"
 adb shell "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME -c android.intent.category.DEFAULT"
 adb shell settings get secure enabled_accessibility_services
-adb shell "dumpsys accessibility | grep -c -E 'label=(Aerial|app.orchard.tv)'"
+adb shell "dumpsys accessibility | grep -c -E 'label=(CastBay Launcher|com.weenas.tv)'"
 adb shell input keyevent KEYCODE_HOME
 adb shell "sleep 8; dumpsys window | grep mCurrentFocus"
 ```
 
-- 第 1 条有 `versionName`：已安装。
-- 第 2 条是系统给出的默认桌面。小米仍然是 PatchWall（`com.mitv.tvhome`）、TCL 仍然是自己的桌面时正常，守护接管；是 `app.orchard.tv` 更好。
-- 第 3 条有 `app.orchard.tv/app.orchard.tv.guard.HomeGuardService`：守护已打开（原生 Android TV 已是默认桌面时可能没有，看第 6 条即可）。
-- 第 4 条大于 0：守护正在运行。
-- **第 6 条包含 `app.orchard.tv`：按主页键进入 Aerial，安装成功。** 这一条不满足，就不能告诉用户装好了。有的固件按主页键后自家桌面要停几秒，守护才把 Aerial 拉回来（OPPO ColorOS TV 约 5 秒，#664）：第 6 条是原桌面时，再运行一次 `adb shell "sleep 5; dumpsys window | grep mCurrentFocus"`，两次都不是 `app.orchard.tv` 才算失败。
-- 第 2、3、6 条的原始输出必须贴给用户，不要只说「成功」。第 2 条报错（老系统没有 `cmd`）时，改用 `adb shell pm resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME -c android.intent.category.DEFAULT`。Android 6 上这两条都可能没有（`cmd: not found`、`pm` 报 `unknown command`，#1127 #1145），那就跳过第 2 条，以第 3、4 条和第 6 条为准；有的老固件上 `input keyevent KEYCODE_HOME` 不经过守护，第 6 条看着失败时请用户用实体遥控器按一次主页键再看。
+- Line 1 shows a `versionName`: installed.
+- Line 2 is the home screen the system resolves to. It is fine for Xiaomi to still name PatchWall (`com.mitv.tvhome`) or TCL its own launcher; Home Guard takes over. `com.weenas.tv` is better still.
+- Line 3 includes `com.weenas.tv/com.weenas.tv.guard.HomeGuardService`: Home Guard is on. (On stock Android TV, where CastBay Launcher is already the default home screen, it may not be; line 6 decides.)
+- Line 4 is above 0: Home Guard is running.
+- **Line 6 includes `com.weenas.tv`: Home leads to CastBay Launcher and the install worked.** Don't tell the user it's installed until it does. On some firmwares the stock launcher stays a few seconds after Home before Home Guard brings CastBay Launcher back (about 5 s on OPPO ColorOS TV, #664): if line 6 shows the stock launcher, run `adb shell "sleep 5; dumpsys window | grep mCurrentFocus"` once more, and only call it a failure when neither shows `com.weenas.tv`.
+- Paste the raw output of lines 2, 3 and 6 to the user, not just "success". If line 2 errors on an old system without `cmd`, run `adb shell pm resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME -c android.intent.category.DEFAULT` instead. On Android 6 neither may exist (`cmd: not found`, `pm` says `unknown command`; issues #1127 #1145): then skip line 2 and go by lines 3, 4 and 6. On some old firmwares `input keyevent KEYCODE_HOME` does not pass the guard; if line 6 looks wrong, ask the user to press Home once on the real remote and look again.
 
-第 6 条不是 `app.orchard.tv` 时，等 5 秒再运行一次第 5、6 条（有的电视守护启动得慢）。还不是，看「常见情况」。
+If line 6 shows something else, wait 5 seconds and run lines 5 and 6 again (Home Guard starts slowly on some TVs). If it still does, see "Common cases".
 
-`input keyevent` 模拟的主页键不经过守护的按键过滤，在少数电视上（索尼 Android 9）结果和实体遥控器不同：这时请用户用实体遥控器按一次主页键，再只运行第 6 条，以这次为准。
+A Home press sent with `input keyevent` skips Home Guard's key filter, so on a few TVs (Sony, Android 9) it lands somewhere else than the remote's Home button does. Then ask the user to press Home on the remote once and run only line 6; that result counts.
 
-都通过后，征得用户同意再 `adb reboot`，等一两分钟电视开机后重新 `adb connect <IP>:5555`，再跑一次第 6 条，确认开机直接进入 Aerial。
+Once all of it passes, ask the user before running `adb reboot`. After the TV has started again (a minute or two), `adb connect <IP>:5555` and run line 6 again to confirm the TV starts into CastBay Launcher.
 
-在 **TCL 65V8M Pro** 上，先记录开机后的前台窗口，再按主页键或手动打开应用。实测重启后已经进入 Aerial，此时第 4 条曾返回 0。等桌面稳定后重读第 3、4 条，两次原始输出都保留。如果仍为 0，注明守护尚未绑定。从 TCL 设置页按主页键，再用第 6 条验证能否返回 Aerial。
+On the **TCL 65V8M Pro**, record the foreground window before pressing Home or starting an app. On this model CastBay Launcher was already in the foreground after reboot while line 4 still returned 0. Once the desktop settles, run lines 3 and 4 again and keep both sets of raw results. If the count is still 0, report that Home Guard is unbound. To test the Home button separately, open TCL Settings, press Home and check line 6.
 
-全部做完后运行 `adb disconnect`：有的电视同一时间只接受一台设备，这台电脑不断开，用户手机上的甲壳虫等工具就连不上（#764）。一行命令装完会自动断开。
+When everything is done, run `adb disconnect`: some TVs accept one device at a time, and phone tools such as 甲壳虫 cannot connect until this computer lets go (#764). The one-line install disconnects by itself.
 
-## 还原
+## Undo
 
-macOS / Linux：
+macOS / Linux:
 
 ```bash
-curl -fsSL https://aerial.qust.me/install.sh | TV=<IP> bash -s restore
+curl -fsSL https://tv.weenas.com/install.sh | TV=<IP> bash -s restore
 ```
 
-最后加 `--uninstall`（`bash -s restore --uninstall`）会顺便卸载 Aerial。
+Add `--uninstall` (`bash -s restore --uninstall`) to remove CastBay Launcher as well.
 
-Windows 逐条运行：
+Windows, one command at a time:
 
 ```
-adb shell am broadcast -a app.orchard.tv.CONFIG -n app.orchard.tv/.guard.ConfigReceiver --ez keep_adb false --ez own_screensaver false
-adb shell cmd notification disallow_listener app.orchard.tv/app.orchard.tv.guard.RevivalListener
-adb shell pm revoke app.orchard.tv android.permission.WRITE_SECURE_SETTINGS
-adb shell appops set app.orchard.tv SYSTEM_ALERT_WINDOW default
-adb shell appops set app.orchard.tv REQUEST_INSTALL_PACKAGES default
-adb shell appops set app.orchard.tv APP_AUTO_START default
-adb shell appops set app.orchard.tv APP_ASSOC_START default
-adb shell appops set app.orchard.tv AUTO_START default
-adb shell appops set app.orchard.tv ASSOC_START default
-adb shell appops set app.orchard.tv ACCESS_RESTRICTED_SETTINGS default
-adb shell am force-stop app.orchard.tv
-adb shell cmd role remove-role-holder --user 0 android.app.role.HOME app.orchard.tv
+adb shell am broadcast -a com.weenas.tv.CONFIG -n com.weenas.tv/.guard.ConfigReceiver --ez keep_adb false --ez own_screensaver false
+adb shell cmd notification disallow_listener com.weenas.tv/com.weenas.tv.guard.RevivalListener
+adb shell pm revoke com.weenas.tv android.permission.WRITE_SECURE_SETTINGS
+adb shell appops set com.weenas.tv SYSTEM_ALERT_WINDOW default
+adb shell appops set com.weenas.tv REQUEST_INSTALL_PACKAGES default
+adb shell appops set com.weenas.tv APP_AUTO_START default
+adb shell appops set com.weenas.tv APP_ASSOC_START default
+adb shell appops set com.weenas.tv AUTO_START default
+adb shell appops set com.weenas.tv ASSOC_START default
+adb shell appops set com.weenas.tv ACCESS_RESTRICTED_SETTINGS default
+adb shell am force-stop com.weenas.tv
+adb shell cmd role remove-role-holder --user 0 android.app.role.HOME com.weenas.tv
 ```
-TCL / 雷鸟改过开机组件的，用记下的原值改回去（原来是空的就写 `''`）：`adb shell settings put system boot_app_componentname <原值>`，`boot_app_mode` 同样。
+On TCL and FFALCON where the power-on app was changed, put back the values noted (`''` for an empty one): `adb shell settings put system boot_app_componentname <old value>`, and `boot_app_mode` the same way.
 
-Android 6、7 没有 `cmd` 时，`disallow_listener` 那条改为：`settings get secure enabled_notification_listeners`，去掉其中 `app.orchard.tv/app.orchard.tv.guard.RevivalListener` 这一项（连同它前面的 `:`）后 `settings put` 回去；只剩它自己时用 `adb shell settings delete secure enabled_notification_listeners`。
+On Android 6 and 7 without `cmd`, replace the `disallow_listener` line: `settings get secure enabled_notification_listeners`, take `com.weenas.tv/com.weenas.tv.guard.RevivalListener` (and the `:` before it) out of the value and `settings put` the rest; if it was the only one, `adb shell settings delete secure enabled_notification_listeners`.
 
-然后：
+Then:
 
-- `adb shell settings get secure screensaver_components` 是 `app.orchard.tv/...` 时，用 `adb shell settings get secure screensaver_default_component` 的结果写回去：`adb shell settings put secure screensaver_components <默认值>`。
-- `adb shell settings get secure enabled_accessibility_services`：从结果里去掉 `app.orchard.tv/app.orchard.tv.guard.HomeGuardService`（和它前后多余的冒号），其他服务原样保留写回；只剩它自己时运行 `adb shell settings delete secure enabled_accessibility_services`。
-- 小米（`adb shell pm path com.mitv.tvhome` 有输出）：`adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME -c android.intent.category.DEFAULT` 的最后一行是 `app.orchard.tv/...` 时，运行 `adb shell cmd package set-home-activity --user 0 com.mitv.tvhome/.MainActivityUserMode`，再重启电视一次（#848：默认桌面改成 Aerial 后短按电源键不息屏）。
-- 海信 VIDAA：`adb shell settings get global aerial_vt_home_pkg` 是 `-` 时，运行 `adb shell "setprop persist.vt.use_home_pkg ''"` 和 `adb shell settings delete global aerial_vt_home_pkg`；是别的值（不是 `null`）时，运行 `adb shell setprop persist.vt.use_home_pkg <这个值>` 和 `adb shell settings delete global aerial_vt_home_pkg`。没有值、但 `adb shell getprop persist.vt.use_home_pkg` 是 `app.orchard.tv`（1.15 及以前手动改过）并且装有 `com.jamdeo.tv.vod` 时，运行 `adb shell setprop persist.vt.use_home_pkg com.jamdeo.tv.vod`。`adb shell settings get global aerial_boot_source_pkg` 是 `-` 时，运行 `adb shell "setprop persist.sys.boot.source_pkg ''"` 和 `adb shell settings delete global aerial_boot_source_pkg`。
-- 要卸载时 `adb uninstall app.orchard.tv`。
-- 最后 `adb shell input keyevent KEYCODE_HOME`，电视回到原来的桌面。
+- If `adb shell settings get secure screensaver_components` is `com.weenas.tv/...`, put back the default: `adb shell settings put secure screensaver_components <value of adb shell settings get secure screensaver_default_component>`.
+- `adb shell settings get secure enabled_accessibility_services`: remove `com.weenas.tv/com.weenas.tv.guard.HomeGuardService` (and the colon next to it) and write the rest back unchanged. If nothing else is left, run `adb shell settings delete secure enabled_accessibility_services`.
+- Xiaomi (`adb shell pm path com.mitv.tvhome` prints a line): if the last line of `adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME -c android.intent.category.DEFAULT` is `com.weenas.tv/...`, run `adb shell cmd package set-home-activity --user 0 com.mitv.tvhome/.MainActivityUserMode` and restart the TV once (issue #848: with CastBay Launcher as the default Home the short press of the power key no longer sleeps the TV).
+- Hisense VIDAA: if `adb shell settings get global aerial_vt_home_pkg` prints `-`, run `adb shell "setprop persist.vt.use_home_pkg ''"` and `adb shell settings delete global aerial_vt_home_pkg`; if it prints another value (not `null`), run `adb shell setprop persist.vt.use_home_pkg <that value>` and `adb shell settings delete global aerial_vt_home_pkg`. If it prints nothing but `adb shell getprop persist.vt.use_home_pkg` is `com.weenas.tv` (set by hand on 1.15 and earlier) and `com.jamdeo.tv.vod` is installed, run `adb shell setprop persist.vt.use_home_pkg com.jamdeo.tv.vod`. If `adb shell settings get global aerial_boot_source_pkg` prints `-`, run `adb shell "setprop persist.sys.boot.source_pkg ''"` and `adb shell settings delete global aerial_boot_source_pkg`.
+- To uninstall: `adb uninstall com.weenas.tv`.
+- Finally `adb shell input keyevent KEYCODE_HOME`; the TV goes back to its own home screen.
 
-## 常见情况
+## Common cases
 
-- **小米**：`resolve-activity` 仍然显示 PatchWall（`com.mitv.tvhome`）是正常的，由桌面守护接管。千万不要停用 `com.mitv.tvhome`。建议开 `KEEP_ADB`。
-- **小米 Android 9 低内存机型（`adb shell getprop ro.config.low_ram` 是 `true`，比如 MFTP0）**：系统不许任何第三方通知监听，`allow_listener` 没有输出但不生效，这是正常的，不要反复重试。小米待机时会强停 Aerial，1.21 起 Aerial 改由系统的同步服务在强停后约 30–60 秒拉回来，之后守护会把 ADB 也打开。所以待机超过一分钟再唤醒，直接是 Aerial；只待机十几秒就唤醒，会先看到原桌面，最多再等一分钟左右才切回 Aerial。测待机时请待机 1 分钟以上，唤醒后等 30 秒再看结果，不要在这期间按主页键或打开别的 App。1.20 及更早的版本在这类电视上待机后回不来。
-- **极米 Android 8（Z6X 第四代等，2GB、`ro.config.low_ram=true`）**：切到别的 App 后约 15–45 秒 Aerial 会被固件整进程杀掉，守护随之消失且系统不会重新绑定（`enabled_accessibility_services` 里仍留着守护），通知监听在 low_ram 上也不生效；每次开机固件还会把极米桌面重新写成首选桌面。守护活着时主页键正常，被杀后主页键会停在极米桌面：重跑 `set-home-activity`，或从应用列表打开一次 Aerial。开机「应用优化中」（`com.xgimi.upgrade` 的 `AppBootUpdateActivity`）期间内存最紧，Aerial 会被杀掉，优化结束可能停在极米。详见 `docs/devices/xgimi-xk03u-android8.md`。
-- **TCL**：`adb install` 一定失败（`INSTALL_FAILED_VERIFICATION_FAILURE`），按「TCL 安装」走多屏互动。用户没看到电视上的提示时，重新运行一次。
-- **创维（比如 7T631_T60，Android 13）**：`adb install` 报 `INSTALL_FAILED_USER_RESTRICTED` 时，是固件在校验 adb 安装。先用 `adb shell settings get global verifier_verify_adb_installs` 记下原值，再运行 `adb shell settings put global verifier_verify_adb_installs 0`，然后重新安装（macOS / Linux 重新运行一行命令）。装好后把原值写回去（原值是 `null` 时用 `adb shell settings delete global verifier_verify_adb_installs`），以后升级时再关一次。这条来自用户反馈，没有在创维真机上验证过。
-- **雷鸟 55S595C Ultra（MT9655）等只有「无线调试」的机型**：无线连不上（回 `STLS`、没有配对码）。请用户用 **USB A 对 A 双公线**把电视的 USB 2.0 口接到电脑，电视上会弹授权（C 对 A 线在 855S595C Ultra 上不行，#1473），授权后 `adb tcpip 5555` 再走无线；重启后要再接线执行一次。拿不到授权时能装但接管不了主页键。
-- **TCL 推送前让电视停在桌面**：电视在播直播或 HDMI 画面时，多屏互动的确认框会被视频盖住看不见。
-- **海信 VIDAA**：第 7 步改了 `persist.vt.use_home_pkg` 以后，主页键直接进 Aerial；但开机仍会先进聚好看（固件在开机完成前拦截第三方 App），按一次主页键即可。
-- **Vidda 其他系统、OPPO K9、雷鸟鹤 6**：能装，但开机进不了 Aerial（固件只认自家桌面，除非删掉原桌面，这里不做）。可以把 Aerial 当普通 App 用。
-- **验收第 4 条是 0，但第 3 条里有 Aerial**：常见于升级之后，系统还在找旧的安装目录（小米 Android 9，#72）。运行 `adb shell am force-stop app.orchard.tv`，等 3 秒，再 `adb shell am start -W -n app.orchard.tv/.MainActivity`，然后重新验收。macOS / Linux 也可以直接运行 `curl -fsSL https://aerial.qust.me/install.sh | TV=<IP> bash -s repair`。
-- **用了一段时间后按主页键又回到原桌面**：同上，先试一次上面的强停再打开。
-- **验收第 4 条是 0，第 3 条里也没有 Aerial**：有的固件拦截侧载的无障碍服务。请用户在电视的安全中心或权限管理里允许 Aerial 自启动、无障碍，然后重新运行 `adb shell am start -n app.orchard.tv/.MainActivity` 再验收。
-- **忘了家长密码**：`adb shell am broadcast -a app.orchard.tv.CONFIG -n app.orchard.tv/.guard.ConfigReceiver --ez clear_pin true`，密码就关掉了。
-- **不支持**：LG webOS、三星 Tizen、华为智慧屏（鸿蒙）、Android 3.x 及更老的电视（Android 4.0–4.4 装 Aerial Lite，见上面）。老乐视、荣耀智慧屏、老康佳（看不到版本号）等打不开 ADB 的机型也暂时没办法。
+- **Xiaomi**: `resolve-activity` still names PatchWall (`com.mitv.tvhome`); that's expected, Home Guard takes over. Never disable `com.mitv.tvhome`. `KEEP_ADB` is recommended.
+- **Xiaomi on Android 9 with low RAM (`adb shell getprop ro.config.low_ram` prints `true`, e.g. MFTP0)**: Android allows no third-party notification listener there, so `allow_listener` prints nothing and does nothing. That is expected; don't keep retrying. Xiaomi force-stops CastBay Launcher at standby; from 1.0.0 Android's sync service brings CastBay Launcher back about 30-60 seconds after the stop, and Home Guard then turns ADB back on. Woken after more than a minute, the TV shows CastBay Launcher straight away; woken after a few seconds, it shows the stock launcher first and switches to CastBay Launcher within about a minute. To test standby, stay in standby for over a minute and look 30 seconds after waking, without pressing Home or opening an app meanwhile. 1.20 and earlier do not come back after standby on these TVs.
+- **XGIMI on Android 8 (Z6X Gen 4 and similar, 2 GB, `ro.config.low_ram=true`)**: about 15–45 s after another app comes to the front, the firmware kills CastBay Launcher's whole process; the guard goes with it and Android does not bind it again (`enabled_accessibility_services` still lists it), and the notification listener does not work on low-RAM. The firmware also re-registers its own Home as the preferred Home at every boot. Home works while the guard is alive; once the process is killed, Home stays on the XGIMI launcher: run `set-home-activity` again or open CastBay Launcher once from the app list. During the boot-time "app optimizing" screen (`com.xgimi.upgrade`'s `AppBootUpdateActivity`) memory is tightest, CastBay Launcher is killed, and the TV may stay on the XGIMI launcher. See `docs/devices/xgimi-xk03u-android8.md`.
+- **TCL**: If the firmware refuses an APK declaring Android's Home category, this release has no alternate build. Stop without attempting 多屏互动 or another workaround; record the model and full error.
+- **Skyworth (e.g. 7T631_T60, Android 13)**: when `adb install` fails with `INSTALL_FAILED_USER_RESTRICTED`, the firmware is verifying adb installs. Note the current value with `adb shell settings get global verifier_verify_adb_installs`, run `adb shell settings put global verifier_verify_adb_installs 0`, then install again (on macOS / Linux, run the one-liner again). Afterwards put the old value back (if it was `null`, `adb shell settings delete global verifier_verify_adb_installs`), and turn it off again for each update. This comes from a user's report; it has not been checked on a Skyworth here.
+- **TVs with only Wireless debugging** (FFALCON 55S595C Ultra, MT9655): wireless adb can't connect (it answers `STLS` and has no pairing code). Ask the user to connect the TV's USB 2.0 port to the computer with a **USB A-to-A cable**; the TV then asks to authorize (a C-to-A cable did not work on the 855S595C Ultra, #1473). After that `adb tcpip 5555` moves to the network; after a restart, plug in and run it again. Without authorization CastBay Launcher installs but can't take over Home.
+- **Hisense VIDAA**: once item 7 has changed `persist.vt.use_home_pkg`, Home goes straight to CastBay Launcher; the TV still starts into its own launcher after a reboot (the firmware holds third-party apps back until boot completes), so press Home once.
+- **Other Vidda systems, OPPO K9, FFALCON Crane 6**: CastBay Launcher installs but the TV doesn't start into it (the firmware only accepts its own launcher unless that is removed, which this install doesn't do). CastBay Launcher still works as an app.
+- **Check line 4 is 0 but line 3 lists CastBay Launcher**: common right after an update, when the system still looks in the old install directory (Xiaomi, Android 9, #72). Run `adb shell am force-stop com.weenas.tv`, wait 3 seconds, run `adb shell am start -W -n com.weenas.tv/.MainActivity`, and check again. On macOS / Linux, `curl -fsSL https://tv.weenas.com/install.sh | TV=<IP> bash -s repair` does the same.
+- **Home opens the TV's own launcher again after a while**: try the same stop-and-open first.
+- **Check line 4 is 0 and line 3 does not list CastBay Launcher**: some firmwares block sideloaded accessibility services. Ask the user to allow CastBay Launcher's autostart and accessibility in the TV's security or permissions app, then run `adb shell am start -n com.weenas.tv/.MainActivity` and check again.
+- **Forgot the parental PIN**: `adb shell am broadcast -a com.weenas.tv.CONFIG -n com.weenas.tv/.guard.ConfigReceiver --ez clear_pin true` turns it off.
+- **Not supported**: LG webOS, Samsung Tizen, Huawei Vision (HarmonyOS), and Android 4.4 or older. TVs that cannot open ADB, such as old LeTV sets, Honor Vision and old Konka models (no version number to tap), can't be used yet.
 
-## 用户常问
+## What users ask
 
-- **会员和 App 还在吗？** 在。Aerial 只换桌面，电视里的 App、账号和会员都不变，从 Aerial 里打开即可。小米 / TCL 的会员、小爱同学、小米账号、有线电视都不受影响。
-- **原来的桌面还能用吗？** 能。原来的桌面作为一个 App 留在 Aerial 的 App 列表里（小米的 PatchWall 也在，从「桌面」磁贴进入），打开就是原来的界面和推荐内容。小米影视、PatchWall 的内容都在。
-- **开机广告能去掉吗？** 不能。开机广告是固件在 Aerial 启动之前播的。
-- **以后怎么升级？** 1.32 起，电视上控制中心出现「有新版本」时点「下载并安装」，在系统安装界面确认即可（小米上验证过）。电视不让 App 安装应用时，再运行一次同样的安装命令（Windows 重复第 3 步的 1、2、3、6 条），设置都会保留。
-- **装好了但有地方不对（主页键、待机、开机、信号源、亮度）**：按 https://aerial.qust.me/adapt.md 给这台电视做适配：自检、当场改能改的、整理成报告。
-- **电视上有问题，想反馈给作者**：macOS / Linux 运行 `curl -fsSL https://aerial.qust.me/tools/report.sh | TV=<IP> bash`，它只读不改，生成 `aerial-report-<机型>.md`；读一遍，再贴进 https://github.com/pengchujin/aerial-tv/issues/new?template=device.yml 。没有电脑时，用手机扫个性化里的二维码，在手机页底部「反馈问题」复制诊断信息。
-- **出问题去哪反馈？** https://github.com/pengchujin/aerial-tv/issues ，附上电视型号（`adb shell getprop ro.product.model`）和安装输出。
+- **Do my apps and subscriptions stay?** Yes. CastBay Launcher only replaces the home screen; apps, accounts and memberships are unchanged, and open from CastBay Launcher. Xiaomi / TCL subscriptions, Xiaoai, the Xiaomi account and cable TV are unaffected.
+- **Can I still use the old home screen?** Yes. It stays in CastBay Launcher's app list (including Xiaomi's PatchWall, opened from the 桌面 tile) and opens as before, with its recommendations. Xiaomi Video and PatchWall content are still there.
+- **Can it remove the boot ad?** No. The firmware plays it before CastBay Launcher starts.
+- **How do I update later?** From 1.0.0, when Control Center shows New Version, choose Download and Install and confirm in the system installer (checked on Xiaomi). On TVs that do not let apps install apps, run the same install command again (on Windows, repeat items 1, 2, 3 and 6 of step 3); every setting is kept.
+- **Installed, but something is off (Home, standby, boot, inputs, brightness)**: follow https://tv.weenas.com/adapt.md to adapt CastBay Launcher to this TV: self-test, fix what can be fixed on the TV, write up the rest.
+- **Something is wrong on the TV and the user wants to report it**: on macOS / Linux run `curl -fsSL https://tv.weenas.com/tools/report.sh | TV=<IP> bash`. It only reads, and writes `aerial-report-<model>.md`; read it. Without a computer: scan the QR code in Personalize and use 反馈问题 (Report a problem) at the bottom of the phone page to copy the diagnostics.

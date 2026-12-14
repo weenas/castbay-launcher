@@ -1,0 +1,4 @@
+Portions of this feature are derived from atv-core by corvofeng.
+Source: https://github.com/corvofeng/atv-core
+Pinned upstream commit: 8a4ada29bb7cad31e0315c3387b277eb9ab8c988
+License: MIT (see MIT.txt)

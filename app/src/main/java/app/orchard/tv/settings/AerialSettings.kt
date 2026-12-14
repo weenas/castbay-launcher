@@ -19,13 +19,13 @@ import java.security.MessageDigest
  *
  * tvOS's standard focus relies on the Siri Remote's touch surface: the icon tilts with the thumb, and
  * that motion is what the eye follows. With the D-pad remotes these TVs ship with, the icon only
- * grows, and owners lost track of it. High Contrast adds a white frame and is the default here.
+ * grows, and owners lost track of it. High Contrast adds a white frame; Standard is the default.
  */
 enum class FocusStyle(val key: String) {
     Standard("standard"), HighContrast("high_contrast");
 
     companion object {
-        fun of(key: String?) = entries.firstOrNull { it.key == key } ?: HighContrast
+        fun of(key: String?) = entries.firstOrNull { it.key == key } ?: Standard
     }
 }
 
@@ -75,7 +75,7 @@ object AerialSettings {
     private var started = false
     private lateinit var app: Context
 
-    private var chosenFocusStyle by mutableStateOf(FocusStyle.HighContrast)
+    private var chosenFocusStyle by mutableStateOf(FocusStyle.Standard)
 
     /** The style chosen; always the white frame in Elders mode (Restricted), where it is easiest to see (#969). */
     val focusStyle: FocusStyle get() = if (Restricted.active && Restricted.kind == RestrictedKind.Elders) FocusStyle.HighContrast else chosenFocusStyle
@@ -190,8 +190,8 @@ object AerialSettings {
     /** As chosen; always every name in Elders mode (Restricted). */
     val showAllNames: Boolean get() = chosenAllNames || (Restricted.active && Restricted.kind == RestrictedKind.Elders)
 
-    /** Back on Home's top row starts the screensaver, as on tvOS; off for homes where it gets pressed by accident (issue #94). */
-    var backStartsScreensaver by mutableStateOf(true); private set
+    /** Back on Home's top row does nothing by default; the screensaver still starts on its timer. */
+    var backStartsScreensaver by mutableStateOf(false); private set
 
     /**
      * Parental PIN (issue #10): asked before TV settings open and before hidden apps come back.
@@ -269,7 +269,7 @@ object AerialSettings {
             Settings.System.getInt(app.contentResolver, Settings.System.SOUND_EFFECTS_ENABLED, 1) == 1 -> UiSounds.Tv
             else -> UiSounds.Aerial
         }
-        backStartsScreensaver = prefs.getBoolean("back_starts_screensaver", true)
+        backStartsScreensaver = prefs.getBoolean("back_starts_screensaver", false)
         screensaverMinutes = prefs.getInt("screensaver_minutes", DEFAULT_SCREENSAVER_MINUTES)
         aerialQuality = AerialQuality.of(prefs.getString("aerial_quality", null))
         effects = Effects.of(prefs.getString("effects", null))

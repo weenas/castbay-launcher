@@ -85,9 +85,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.orchard.tv.media.NowPlayingCard
 import app.orchard.tv.CcPage
 import app.orchard.tv.ControlCenterFocus
-import app.orchard.tv.BuildConfig
 import app.orchard.tv.HomeViewModel
 import app.orchard.tv.Overlay
 import app.orchard.tv.R
@@ -96,7 +96,7 @@ import app.orchard.tv.settings.AerialSettings
 import app.orchard.tv.settings.Restricted
 import app.orchard.tv.settings.RestrictedKind
 import app.orchard.tv.ui.home.kidsTimeLine
-import app.orchard.tv.system.Brightness
+import app.orchard.tv.system.HisenseLaserPanel
 import app.orchard.tv.system.HomeStatus
 import app.orchard.tv.system.LaunchFallback
 import app.orchard.tv.system.NetKind
@@ -131,6 +131,7 @@ import java.time.LocalDateTime
 fun ControlCenter(
     visible: Boolean,
     page: CcPage,
+    focus: ControlCenterFocus = ControlCenterFocus.Default,
     vm: HomeViewModel,
     now: LocalDateTime,
     onOpen: (android.content.Intent) -> Unit,
@@ -140,7 +141,6 @@ fun ControlCenter(
     /** Home is on its top row: no tiles under the panel, only the wallpaper (see liquidGlass). */
     onShelf: Boolean = false,
     focusInputSettings: Boolean = false,
-    focus: ControlCenterFocus = ControlCenterFocus.Default,
 ) {
     BackHandler(enabled = visible) {
         when (page) {
@@ -232,10 +232,10 @@ fun ControlCenter(
 private fun KidsPage(vm: HomeViewModel, now: LocalDateTime, takeFocus: Boolean) {
     val first = remember { FocusRequester() }
     val context = LocalContext.current
-    val notches = remember { Brightness.notches(context) }
+    val laser = remember { HisenseLaserPanel.usable(context) }
     val showsVolume = remember { OutputDevice.showsVolume(context) }
     val showsBrightness = remember { OutputDevice.showsBrightness() && !SystemProbe.hidesBrightness(context) }
-    PollBrightness(vm, notches != null, enabled = takeFocus)
+    PollBrightness(vm, laser, enabled = takeFocus)
     LaunchedEffect(Unit) {
         if (!takeFocus) return@LaunchedEffect
         withFrameNanos { }
@@ -254,7 +254,7 @@ private fun KidsPage(vm: HomeViewModel, now: LocalDateTime, takeFocus: Boolean) 
             VolumeRow(vm, first)
             Spacer(Modifier.height(6.dp))
         }
-        if (showsBrightness) BrightnessRow(vm, notches)
+        if (showsBrightness) BrightnessRow(vm, laser)
         Spacer(Modifier.height(6.dp))
         MenuRow(
             Glyph.Shield,
@@ -276,18 +276,19 @@ private fun MainPage(
     onOpen: (android.content.Intent) -> Unit,
 ) {
     val context = LocalContext.current
-    // A Hisense laser set's level (HisenseLaserPanel) and a VIDAA panel's backlight (VidaaBacklight)
-    // are the TV's own notches; every other TV keeps the brightness row it had.
-    val notches = remember { Brightness.notches(context) }
+    // The laser level belongs to the laser sets only (HisenseLaserPanel); every other TV keeps
+    // the brightness row it had.
+    val laser = remember { HisenseLaserPanel.usable(context) }
     val showsVolume = remember { OutputDevice.showsVolume(context) }
     val showsBrightness = remember { OutputDevice.showsBrightness() && !SystemProbe.hidesBrightness(context) }
-    PollBrightness(vm, notches != null, poll)
+    PollBrightness(vm, laser, poll)
     val first = remember { FocusRequester() }
     val personalizeFocus = remember { FocusRequester() }
     val networkFocus = remember { FocusRequester() }
     val settingsFocus = remember { FocusRequester() }
-    // The buttons share one row above a panel-wide slider, so focus searching up from it has three
-    // equally near choices and takes the middle one, Network, whichever button Down came from
+    val bluetoothFocus = remember { FocusRequester() }
+    // The buttons share one row above a panel-wide slider, so focus searching up from it has several
+    // nearby choices and takes the middle one, Network, whichever button Down came from
     // (75A7D). Remember that button and send Up back to it.
     var cameFrom by remember { mutableStateOf(first) }
     // Firmwares that list their inputs late (see HomeViewModel.refreshSources): look again while
@@ -305,6 +306,9 @@ private fun MainPage(
         withFrameNanos { }
         runCatching {
             if (focus == ControlCenterFocus.Personalize) personalizeFocus.requestFocus()
+            else if (focus == ControlCenterFocus.Network) networkFocus.requestFocus()
+            else if (focus == ControlCenterFocus.Bluetooth) bluetoothFocus.requestFocus()
+            else if (focus == ControlCenterFocus.Settings) settingsFocus.requestFocus()
             else first.requestFocus()
         }
     }
@@ -340,6 +344,7 @@ private fun MainPage(
                 Glyph.Input, stringResource(R.string.cc_inputs),
                 focusRequester = first,
                 modifier = Modifier.onFocusChanged { if (it.isFocused) cameFrom = first },
+                showLabel = false,
             ) {
                 // TCL lists no inputs to Android; its own input panel is the next best thing.
                 vm.overlay = if (vm.sources.isEmpty() && SystemProbe.openInputPicker(context)) Overlay.None
@@ -350,32 +355,56 @@ private fun MainPage(
                 stringResource(R.string.cc_network),
                 focusRequester = networkFocus,
                 modifier = Modifier.onFocusChanged { if (it.isFocused) cameFrom = networkFocus },
+                showLabel = false,
             ) {
                 vm.whenUnlocked {
                     val pages = SystemProbe.networkSettingsIntents(context, ethernet = vm.network.kind == NetKind.Ethernet)
                     LaunchFallback.arm(pages.drop(1))
                     onOpen(pages.first())
+                    vm.overlay = Overlay.ControlCenter(focus = ControlCenterFocus.Network)
+                }
+            }
+            RoundButton(
+                Glyph.Bluetooth, stringResource(R.string.cc_bluetooth),
+                focusRequester = bluetoothFocus,
+                modifier = Modifier.onFocusChanged { if (it.isFocused) cameFrom = bluetoothFocus },
+                showLabel = false,
+            ) {
+                vm.whenUnlocked {
+                    val pages = app.orchard.tv.system.BluetoothSettings.intents(context)
+                    LaunchFallback.arm(pages.drop(1))
+                    onOpen(pages.first())
+                    vm.overlay = Overlay.ControlCenter(focus = ControlCenterFocus.Bluetooth)
                 }
             }
             RoundButton(
                 Glyph.Gear, stringResource(R.string.cc_settings),
                 focusRequester = settingsFocus,
                 modifier = Modifier.onFocusChanged { if (it.isFocused) cameFrom = settingsFocus },
+                showLabel = false,
             ) {
                 vm.whenUnlocked {
                     LaunchFallback.arm(SystemProbe.settingsFallbacks(context))
                     onOpen(SystemProbe.settingsIntent(context))
+                    vm.overlay = Overlay.ControlCenter(focus = ControlCenterFocus.Settings)
                 }
             }
         }
 
         Spacer(Modifier.height(12.dp))
+        var mediaControlsAvailable by remember { mutableStateOf(false) }
+        NowPlayingCard(
+            visible = poll,
+            onControlsAvailable = { mediaControlsAvailable = it },
+            onOpen = { intent -> vm.whenUnlocked { onOpen(intent) } },
+        )
+        Spacer(Modifier.height(6.dp))
         // A box or stick has neither a panel nor, with its volume fixed, a sound level of its own (#1307).
         if (showsVolume) {
-            VolumeRow(vm, cameFrom)
+            VolumeRow(vm, if (mediaControlsAvailable) FocusRequester.Default else cameFrom)
             Spacer(Modifier.height(6.dp))
         }
-        if (showsBrightness) BrightnessRow(vm, notches)
+        if (showsBrightness) BrightnessRow(vm, laser)
 
         Spacer(Modifier.height(6.dp))
         // A parent left Kids and Elders mode: one press back into it, no PIN.
@@ -391,6 +420,7 @@ private fun MainPage(
             Glyph.Photo,
             stringResource(R.string.cc_personalize),
             focusRequester = personalizeFocus,
+            iconResource = R.drawable.ic_weenas_mark,
             onClick = { vm.overlay = Overlay.Wallpaper() },
         )
         // What the TV opens when switched on: easy to forget, and puzzling when it happens.
@@ -450,7 +480,7 @@ private fun UpdatePage(vm: HomeViewModel, takeFocus: Boolean) {
     var qr by remember { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(Unit) {
         val ip = PhoneServer.lanAddress(context)
-        val url = "https://aerial.qust.me/update/#v=${Updates.current}&f=${BuildConfig.FLAVOR}" + (ip?.let { "&tv=$it" } ?: "")
+        val url = "https://aerial.qust.me/update/#v=${Updates.current}" + (ip?.let { "&tv=$it" } ?: "")
         qr = withContext(Dispatchers.Default) { PhoneServer.qr(url).asImageBitmap() }
     }
     Column {
@@ -602,7 +632,7 @@ private fun SetupPage(vm: HomeViewModel, takeFocus: Boolean, onOpen: (android.co
     var qr by remember { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(Unit) {
         val ip = PhoneServer.lanAddress(context)
-        val url = "https://aerial.qust.me/update/#setup=1&v=${Updates.current}&f=${BuildConfig.FLAVOR}" + (ip?.let { "&tv=$it" } ?: "")
+        val url = "https://aerial.qust.me/update/#setup=1&v=${Updates.current}" + (ip?.let { "&tv=$it" } ?: "")
         qr = withContext(Dispatchers.Default) { PhoneServer.qr(url).asImageBitmap() }
     }
     Column {
@@ -632,19 +662,22 @@ private fun RoundButton(
     label: String,
     focusRequester: FocusRequester? = null,
     modifier: Modifier = Modifier,
+    showLabel: Boolean = true,
     onClick: () -> Unit,
 ) {
-    Pressable(onClick = onClick, modifier = modifier, focusRequester = focusRequester, focusedScale = 1.1f) { state ->
+    Pressable(onClick = onClick, modifier = modifier, focusRequester = focusRequester, focusedScale = 1.1f, label = label) { state ->
         val bg by animateColorAsState(if (state.focused) Palette.Focus else Palette.Fill, tween(140, easing = Motion.EaseOut), label = "round-bg")
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
             Box(Modifier.size(48.dp).clip(CircleShape).drawBehind { drawRect(bg) }, contentAlignment = Alignment.Center) {
                 GlyphIcon(glyph, if (state.focused) Palette.OnFocus else Palette.Label, 20.dp)
             }
-            Spacer(Modifier.height(6.dp))
-            BasicText(
-                label, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                style = Type.Caption.copy(color = if (state.focused) Palette.Label else Palette.SecondaryLabel, textAlign = TextAlign.Center),
-            )
+            if (showLabel) {
+                Spacer(Modifier.height(6.dp))
+                BasicText(
+                    label, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = Type.Caption.copy(color = if (state.focused) Palette.Label else Palette.SecondaryLabel, textAlign = TextAlign.Center),
+                )
+            }
         }
     }
 }
@@ -664,16 +697,14 @@ private fun SliderRow(
     steps: Int,
     onStep: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    showTrack: Boolean = true,
     onClick: () -> Unit,
 ) {
     // Each step ticks, as focus does; a step past either end bumps instead. Read through state:
     // the drag handler below is made once and outlives this composition's values.
     val atLevel by rememberUpdatedState(level)
-    val trackVisible by rememberUpdatedState(showTrack)
     val doStep by rememberUpdatedState(onStep)
     val step = { by: Int ->
-        if (trackVisible && ((by > 0 && atLevel >= 0.999f) || (by < 0 && atLevel <= 0.001f))) Sounds.limit() else Sounds.step()
+        if ((by > 0 && atLevel >= 0.999f) || (by < 0 && atLevel <= 0.001f)) Sounds.limit() else Sounds.step()
         doStep(by)
     }
     val stepCount by rememberUpdatedState(steps.coerceAtLeast(1))
@@ -712,20 +743,15 @@ private fun SliderRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             GlyphIcon(glyph, fg, 18.dp, level = level)
-            if (showTrack) {
-                Canvas(Modifier.weight(1f).height(6.dp)) {
-                    val r = CornerRadius(size.height / 2)
-                    drawRoundRect(fg.copy(alpha = 0.2f), cornerRadius = r)
-                    drawRoundRect(fg, size = Size(size.width * fraction, size.height), cornerRadius = r)
-                }
+            Canvas(Modifier.weight(1f).height(6.dp)) {
+                val r = CornerRadius(size.height / 2)
+                drawRoundRect(fg.copy(alpha = 0.2f), cornerRadius = r)
+                drawRoundRect(fg, size = Size(size.width * fraction, size.height), cornerRadius = r)
             }
             BasicText(
                 value,
                 style = Type.Headline.copy(color = fg, textAlign = TextAlign.End),
-                modifier = if (showTrack) Modifier.widthIn(min = 28.dp) else Modifier.weight(1f),
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(min = 28.dp),
             )
         }
     }
@@ -741,13 +767,11 @@ private fun VolumeRow(vm: HomeViewModel, returnTo: FocusRequester) {
         glyph = if (volume.muted && !volume.external) Glyph.SpeakerMuted else Glyph.Speaker,
         level = if (volume.muted || volume.external) 0f else volume.fraction,
         value = when {
-            volume.external && volume.hdmiArc -> stringResource(R.string.cc_volume_external_arc)
             volume.external -> stringResource(R.string.cc_volume_external)
             volume.muted -> stringResource(R.string.cc_muted)
             else -> volume.level.toString()
         },
         steps = volume.max,
-        showTrack = !volume.external,
         onStep = vm::adjustVolume,
         modifier = Modifier.focusProperties { up = returnTo },
         onClick = vm::toggleMute,
@@ -763,11 +787,11 @@ private fun VolumeRow(vm: HomeViewModel, returnTo: FocusRequester) {
  * too — that copy would read the picture service for a panel nobody can see.
  */
 @Composable
-private fun PollBrightness(vm: HomeViewModel, native: Boolean, enabled: Boolean) {
+private fun PollBrightness(vm: HomeViewModel, laser: Boolean, enabled: Boolean) {
     val context = LocalContext.current
     val xgimi = remember { SystemProbe.xgimiBrightnessLevel() != null }
-    LaunchedEffect(xgimi, native, enabled) {
-        if (!enabled || (!xgimi && !native)) return@LaunchedEffect
+    LaunchedEffect(xgimi, laser, enabled) {
+        if (!enabled || (!xgimi && !laser)) return@LaunchedEffect
         // XGIMI's Boost is discovered once, before the first poll; it has no saying on a laser set.
         if (xgimi) vm.discoverBrightnessBoost()
         while (isActive) {
@@ -782,13 +806,13 @@ private fun PollBrightness(vm: HomeViewModel, native: Boolean, enabled: Boolean)
  * says so: a bare "Brightness" with no slider read as broken (Vidda 85V1F-S, FFalcon, issue #130).
  */
 @Composable
-private fun BrightnessRow(vm: HomeViewModel, notches: Int?) {
+private fun BrightnessRow(vm: HomeViewModel, laser: Boolean) {
     val context = LocalContext.current
     // XGIMI (GMUI): the real brightness is the DLP light-engine level. It reads through the HAL
     // class (SystemProbe.xgimiBrightnessLevel) and, on this firmware, writes through it too, so the
     // row is a slider of the light engine's own levels (1..10) rather than a percentage of the
-    // system setting that moves nothing. [notches] comes from the page: a Hisense laser set's 0..10
-    // or a VIDAA panel's 0..30 level, which the system setting does not move either.
+    // system setting that moves nothing. [laser] comes from the page: it is the light source's own
+    // 0..10 level, which the system setting does not move either.
     val xgimi = remember { SystemProbe.xgimiBrightnessLevel() != null }
     val level = vm.brightness
     if (level == null) {
@@ -801,18 +825,18 @@ private fun BrightnessRow(vm: HomeViewModel, notches: Int?) {
             label = stringResource(R.string.cc_brightness),
             glyph = Glyph.Sun,
             level = level,
-            // A Hisense level is notches of its own, not a percentage of anything: show the notch,
-            // the number the TV's own slider shows (4, not 40).
+            // A laser set's level is 11 notches of its own, not a percentage of anything: show the
+            // notch, the number the TV's own slider shows (4, not 40).
             value = when {
                 vm.brightnessBoost == true -> "10+"
-                notches != null -> Math.round(level * notches).toString()
+                laser -> Math.round(level * HisenseLaserPanel.LEVEL_MAX).toString()
                 else -> Math.round(level * 100).toString()
             },
             // Brightness.adjust moves 5% a step, and stops at 1%; XGIMI steps its own levels and a
-            // Hisense set its own notches. Only the drag pitch follows this; a key is one step
-            // either way.
+            // Hisense laser set its own 11 notches. Only the drag pitch follows this; a key is one
+            // step either way.
             steps = when {
-                notches != null -> notches
+                laser -> HisenseLaserPanel.LEVEL_MAX
                 xgimi -> SystemProbe.xgimiBrightnessMax
                 else -> 20
             },

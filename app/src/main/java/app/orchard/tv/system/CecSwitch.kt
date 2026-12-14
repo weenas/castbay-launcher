@@ -36,13 +36,9 @@ object CecSwitch {
             // The settings are in credential storage, and Compose state: read in here, on the main thread.
             if (!app.orchard.tv.guard.GuardSetup.isUserUnlocked(context)) return
             AerialSettings.init(context)
-            Restricted.init(context)
-            val enabled = AerialSettings.cecSwitch
-            val restricted = Restricted.active
-            val allowed = if (restricted) Restricted.allowed.toSet() else emptySet()
             val pending = goAsync()
             Thread {
-                try { onOneTouchPlay(context, intent, enabled, restricted, allowed) } finally { pending.finish() }
+                try { onOneTouchPlay(context, intent) } finally { pending.finish() }
             }.start()
         }
     }
@@ -51,21 +47,15 @@ object CecSwitch {
         if (registered) return
         registered = true
         runCatching {
-            Receivers.register(context.applicationContext, receiver, IntentFilter(OTP_ACTION), ContextCompat.RECEIVER_EXPORTED)
+            ContextCompat.registerReceiver(context.applicationContext, receiver, IntentFilter(OTP_ACTION), ContextCompat.RECEIVER_EXPORTED)
         }.onFailure { registered = false }
     }
 
-    private fun onOneTouchPlay(
-        context: Context,
-        intent: Intent,
-        enabled: Boolean,
-        restricted: Boolean,
-        allowed: Set<String>,
-    ) {
+    private fun onOneTouchPlay(context: Context, intent: Intent) {
         val extras = intent.extras
         // What it carries, for the diagnostics: only one firmware's has been seen, without its extras.
         DiagLog.i("cec: one touch play ${describe(extras)}")
-        if (!enabled) return
+        if (!AerialSettings.cecSwitch) return
         val sources = SystemProbe.sources(context)
         val texts = runCatching { texts(extras) }.getOrDefault(emptyList())
         val source = pick(sources.map { it.id }, texts) { parentOf(context, it) }?.let { id -> sources.firstOrNull { it.id == id } }
@@ -74,7 +64,7 @@ object CecSwitch {
             return
         }
         // Kids and Elders mode switches only to the inputs it shows.
-        if (restricted && SOURCE_KEY_PREFIX + source.id !in allowed) {
+        if (Restricted.active && SOURCE_KEY_PREFIX + source.id !in Restricted.allowed) {
             DiagLog.i("cec: ${source.label} not opened (kids)")
             return
         }

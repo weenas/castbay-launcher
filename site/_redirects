@@ -1,4 +1,15 @@
-/download/standard   /download/aerial-standard.apk 302
-/download/guard      /download/aerial-guard.apk 302
-/download/lite       /download/aerial-lite.apk 302
-/github              https://github.com/pengchujin/aerial-tv 302
+/download/standard   /download/castbay-tv.apk 302
+
+/en / 301
+
+/en/ / 301
+
+/en/index.html / 301
+
+/en/changelog /changelog/ 301
+
+/en/changelog/ /changelog/ 301
+
+/en/agent.md /agent.md 301
+
+/en/adapt.md /adapt.md 301

@@ -14,13 +14,19 @@ android {
     namespace = "app.orchard.tv"
     compileSdk = 36
 
+    sourceSets {
+        getByName("main") {
+            java.srcDir("../features/apple-remote/android/src/main/java")
+        }
+    }
+
     defaultConfig {
-        applicationId = "app.orchard.tv"
+        applicationId = "com.weenas.tv"
         // Android 5.0. Compose 1.10 and later need 6.0, so the Compose BOM below stays on 1.9.
         minSdk = 21
         targetSdk = 34
-        versionCode = 187
-        versionName = "2.29"
+        versionCode = 19
+        versionName = "1.0.7"
         // `./gradlew -Pdiag ...`: a build for one reporter's TV whose logcat shows no app lines;
         // see system/DiagLog.kt.
         val diag = project.hasProperty("diag")
@@ -28,33 +34,33 @@ android {
         if (diag) versionNameSuffix = "-diag"
     }
 
+    flavorDimensions += "store"
+    productFlavors {
+        create("play") {
+            dimension = "store"
+            buildConfigField("boolean", "SELF_UPDATER_ENABLED", "false")
+        }
+        create("domestic") {
+            dimension = "store"
+            buildConfigField("boolean", "SELF_UPDATER_ENABLED", "true")
+        }
+    }
+
     // A call newer than minSdk fails the release build (lintVital runs with assembleRelease):
-    // 1.74 shipped Context.getSystemService(Class), Android 6+, in the guard's onServiceConnected,
-    // and the guard crashed on every bind on Android 5 (issues #1010 #1012 #1017 #1018).
+    // 1.74 shipped Context.getSystemService(Class), Android 6+, in HomeGuardService's
+    // onServiceConnected, and the service crashed on every bind on Android 5 (issues #1010 #1012 #1017 #1018).
     lint {
         fatal += "NewApi"
     }
 
-    // standard: a normal HOME app. guard: no HOME intent filter at all, for China-market firmwares
-    // (some TCL / Hisense builds) that refuse to install any package declaring CATEGORY_HOME. The guard
-    // build takes over Home through its accessibility service instead.
-    flavorDimensions += "home"
-    productFlavors {
-        create("standard") { dimension = "home" }
-        create("guard") {
-            dimension = "home"
-            versionNameSuffix = "-guard"
-        }
-    }
-
-    // The TVs only accept updates signed with the key Aerial was first installed with. That key
-    // lives outside version control in local/ (see docs/HANDOFF.md); without it the build falls
+    // Existing installations only accept updates signed with their original key. The key
+    // lives outside version control in local/; without it the build falls
     // back to this machine's debug key, which installs fresh but cannot update existing copies.
     val signingProps = rootProject.file("local/signing.properties")
     signingConfigs {
         if (signingProps.exists()) {
             val p = Properties().apply { signingProps.inputStream().use { load(it) } }
-            create("aerial") {
+            create("weenas") {
                 storeFile = rootProject.file("local/" + p.getProperty("storeFile"))
                 storePassword = p.getProperty("storePassword")
                 keyAlias = p.getProperty("keyAlias")
@@ -68,7 +74,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("aerial") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("weenas") ?: signingConfigs.getByName("debug")
         }
     }
 
@@ -87,6 +93,20 @@ android {
     }
     packaging {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin", "kotlin-tooling-metadata.json")
+    }
+}
+
+val buildAppleRemoteNative by tasks.registering(Exec::class) {
+    group = "build"
+    description = "Build the isolated Apple Remote Rust JNI library for Android TV."
+    commandLine("bash", "../features/apple-remote/build-android.sh")
+    inputs.dir("../features/apple-remote/native")
+    outputs.dir("src/main/jniLibs")
+}
+
+tasks.configureEach {
+    if (name.startsWith("merge") && (name.endsWith("NativeLibs") || name.endsWith("JniLibFolders"))) {
+        dependsOn(buildAppleRemoteNative)
     }
 }
 
@@ -115,6 +135,11 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.8.1")
     implementation("androidx.media3:media3-datasource:1.8.1")
     implementation("androidx.media3:media3-database:1.8.1")
+    // Apple Remote: isolated loopback ADB transport for explicit user-enabled iPhone control.
+    implementation("dev.mobile:dadb:1.2.6") {
+        // Dadb's published POM accidentally exposes its GraalVM test harness at runtime.
+        exclude(group = "org.graalvm.buildtools", module = "junit-platform-native")
+    }
     // Phone setup page (a tiny LAN web server) and the QR code that opens it.
     implementation("org.nanohttpd:nanohttpd:2.3.1")
     implementation("com.google.zxing:core:3.5.3")
@@ -126,7 +151,7 @@ dependencies {
  * Aerial with its Baseline Profile as it installs. System installers ignore the profile inside the
  * APK (assets/dexopt), and the background job that would compile it later needs an idle device,
  * which a TV that is on never is (Xiaomi MiTV-MFTR0: not once in 8 hours), so without this an
- * updated Aerial ran uncompiled until the next update (docs/PERF-2026-10-30.md).
+ * updated CastBay Launcher ran uncompiled until the next update.
  *
  * AGP's dex metadata maps API levels to files in dex-metadata-map.properties (28-30: profile format
  * 010, 31 and up: 015; the wrong one is ignored with "Profile version mismatch"). Xiaomi's Android

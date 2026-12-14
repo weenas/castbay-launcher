@@ -61,7 +61,6 @@ HTTP 服务日志里完全没有来自电视的请求（本机 macOS 防火墙�
 
 ## 无 ADB 时的补救：T-Cast 6553 的高级指令
 
-多屏互动除了 `223>>INSTALL`，还支持更多指令（详见 [../tcast-protocol.md](../tcast-protocol.md)）：
 
 | 指令 | 作用 | 本机实测 |
 |---|---|---|

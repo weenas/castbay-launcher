@@ -170,7 +170,6 @@ Aerial 1.69 standard 版，固件 `TQ1A.230205.002 / eng.www-da.20260205.170347`
 - 报告人的办法是改包名或多装一个「壳」App 占住 `model.*`，都和原则冲突（只装 Aerial 自己、不冒充厂商包名），Aerial 不做。
 - 9S67_G30（sky8S34 / m7221，Android 8.0，固件 022.008.220，#1600）：`bootintent.xml` 的 `modelhome` 和 #894 一样，属性指向 Aerial 后那次开机全程没出酷开桌面，约 24 秒后被固件清空，下次又回到「酷开桌面 → Aerial」。`filterHomeAlways` 实测主页键不闪、按住音量正常（同 #1462 8R39_K5C）。
 - 8R720_P7F（85P7F，rtd2885p，安卓 13，#1589）：主页键由 `com.tianci.system` 按 `persist.service.homepage.pkg/.cls` 启动，指向 Aerial 就不闪、音量正常，冷启动后被固件改回；`home_component` 不读。
-- 1AA46_V58FP（skyT963_1AA46，安卓 9，固件 20251229，#1891，2026-12-03 报告人 Agent 实测）：开机时 `ActivityManager: Boot Denial: startProcessLocked() from package=app.orchard.tv, isSystemApp=false is not allowed`（`SkyRMService_intercept` 同时拦下；酷开自家的 `com.skyworth.angel.voice` 也被拦），`accessibility_enabled` 每次开机被清成 0，通知监听也不绑定，Aerial 进程起不来，停在 `com.tianci.movieplatform` 的首页。`modelhome` 一次性（开机读完清空），`persist.service.homepage.*` 开机被改回，`customStart` 要的 `/data/ccos/customStart` 是 `drwx------ system`，shell 写不了；「应用启动管理」改成「不处理」不影响开机。主页键接管正常，开机后打开一次 Aerial 就好。App 这边过不了这一关。
 
 ## 9S89_S8A（MStar，安卓 6.0 / CCOS）：假待机唤醒后 Aerial 回不来（#1173，报告人实测）
 
@@ -229,9 +228,6 @@ Aerial 是默认桌面、守护绑定，主页键正常；但重启后一分钟�
 - **`set-home-activity app.orchard.tv/.MainActivity` 返回 Success，1 秒后固件强停、清数据并卸载了 Aerial**（`Force stopping app.orchard.tv ... clear data ... deletePackageX`）。报告人用别的包名做同样操作没被卸载，推测固件按包名有名单。所以这台**不要对 Aerial 做 set-home-activity / role**。
 - 报告人另装了第三方桌面当 HOME 再让 Aerial 守护接管，我们不推荐另装 App，这条路不进说明。
 - 2026-11-29 报告人停用锚点桌面后重测（2.16 / 2.21）：Aerial 成了 HOME，守护绑定，主页键 `Home key left to the system, Aerial being the default Home`，酷开 SLauncher 照样起 `com.ccos.cooui.movieplatform.MainActivity`，守护 0.46–0.93 秒拉回。和 8R720_A5FP（RTD2885P，安卓 13，#1836，同一个类，闪 0.2 秒）一样，是「Aerial 是默认桌面仍闪酷开桌面」那一类，`filterHomeAlways` 能挡住，按型号内置等户主定。
-- 2026-12-09 报告人后续（2.27）：守护条目消失不是固件写回首页属性引起的，而是 `com.skyworth.android.skyRMService` 回收进程、绑定掉了以后系统摘掉条目；这段时间里按主页键落在酷开。
-- **系统安装器装任何未知来源 APK 都会崩**，症状是「点了什么都没发生」：这台从 Aerial 控制中心「下载并安装」永远装不上，只能用电脑 `adb install -r` 升级（报告人用 `adb install -r -d` 升到 2.27，守护、首页属性、默认桌面都正常）。
-- 固件有按名单动态清理第三方包的机制（报告人看到一个无图标推广包被卸载后 34 秒又装回）；和 Aerial 无关，只说明 Aerial 也可能被一起清掉，守护和 `filterHomeAlways` 是仅有的自愈手段。
 - 同为酷开的 8R134_G7E（RTD2885N，安卓 11，#1729）没有这个问题：Aerial 是默认桌面、守护在跑，报的是开机不进 Aerial，等开机后的诊断。
 
 
@@ -251,53 +247,3 @@ Aerial 是默认桌面、守护绑定，主页键正常；但重启后一分钟�
 
 - 开机先到 HDMI1 上的 IPTV 盒子：盒子开机发 CEC Active Source（0x82），固件 NVRAM 里的开机通道是 HDMI1（`getBootSelectSource=9`，只有 getter，不在 settings、不在 pcfg），冷启动约 12 秒后固件自己切到有信号的 HDMI（`START_HDMISINGAL_CHECK_DELAY=12000`）。关掉 CEC 总开关就不切，但盒子的遥控透传和电源联动一起没了。
 - Aerial 这边正常（默认桌面、守护、按主页键直接回）；守护开机故意不拉走 CEC 切过去的信号源（防止打断用户要看的输入）。「开机也强制回 Aerial」的开关诉求在 #1849，等户主定。
-
-
-## 7T647_A4H（65A4H，mt5873，安卓 13，酷开 10.02.260702，#1874，2026-12-01 报告人实测）
-
-- `adb install` 报 `INSTALL_FAILED_USER_RESTRICTED`：`settings get secure reject_install_apps` 是 `[{"apkName":"Aerial","apkPkg":"app.orchard.tv"}]`，酷开按名单拒装 Aerial（`CoocaaOsManager: op_source=blacklist`）。`global` 下的同名键是 `[]`，不起作用。报告人清掉 secure 那一项后装上。名单是谁、什么时候写进去的不知道。
-- 冷开机 `BOOT_COMPLETED` 长时间卡在 `curBroadcast`，`LOCKED_BOOT_COMPLETED` 队列里有 Aerial 的 `BootReceiver` 但一直没投递，69 秒内 Aerial 进程没起来；从 Aerial 打开一个 App，约 10 秒后进程被清掉，守护（同一进程）跟着没了，按返回 / 主页都停在酷开桌面。`deviceidle whitelist`、`RUN_ANY_IN_BACKGROUND allow` 都挡不住。和 7S72_A4 的 SkyLowMem 一类，App 这边没有办法。
-- 酷开自带屏保 `com.coocaa.screensaver` 会盖在 Aerial 上面，报告人 `pm disable-user` 后不再回酷开桌面（停用系统应用是户主自己的选择，我们不建议）。
-
-## 飞利浦 8S89A_P7194（酷开 sky648_8s89A，安卓 6.0，846 MB，#1870，2026-12-01 报告人实测）
-
-- 开机第一屏是 `com.tianci.tv/.SkyLauncher`（信号源播放页），180 秒内没变过；Aerial 进程在、守护绑定、首选 HOME 是 Aerial（关掉守护后系统弹选择框选「始终」，重启后还在）。开机不经过 HOME，Aerial 开机时也不拉走信号源（不打断要看输入的人），所以停在那里，按一次主页键进 Aerial。
-- `setprop persist.service.homepage.pkg/cls` 被固件改回 `com.tianci.movieplatform`。待机时整机断网。
-
-## 8A001_J3（t5fl，安卓 9，#1855，2026-11-30 报告人 logcat）
-
-- 设了「开机时打开」（凤凰秀）后，从凤凰秀按返回，露出的是酷开桌面（Aerial 之前被 `Force stopping app.orchard.tv ... from pid 3627` 停过），守护把它当成「原桌面盖住了开机 App」又打开一次，一分钟里四次。main 上改成一次打开最多补开一次、开之后按过键就不补（`bootTargetCovered`），没在这台验证。
-
-## 8S70_E6200（55E6200，MStar，安卓 5.0.1，#1905，2026-12-05 报告人实测）
-
-- 2.24 standard 全项通过：主页键、断电重启、待机、信号源、音量亮度、屏保、手机页；狂按主页键偶尔闪酷开桌面。
-- `persist.service.homepage.pkg/cls` shell 能写，开机后被固件改回 `com.tianci.movieplatform`；实测重启时属性读得比改回早，直接进了 Aerial，时序不保证，守护兜底。
-- 安卓 5 上 `pm disable-user` 对系统包报 `Permission Denial`（shell uid 2000 改不了 uid 1000 的包）。停用系统应用本来也不是我们建议的事，这里只记现象。
-
-## 7S60_A5（m7221，安卓 8.0，1.9 GB low-RAM，#1915，2026-12-04 报告人实测）
-
-- 主页键被酷开首页抢走；device profile `{"filterHomeAlways":true}` 后主页键和开机都是 Aerial，代价是按住音量只走一格（报告人接受）。按型号内置等户主定（同 #1518 #1731 #1836 #1546）。
-- **无障碍只能由 Aerial 自己打开**：shell 写 `enabled_accessibility_services` + `accessibility_enabled 1` 读得回，但 `dumpsys accessibility` 一直 `services:{}`；授予 `WRITE_SECURE_SETTINGS` 后 Aerial 自己开才 `guard bound`。没有标准无障碍设置入口。
-- 不靠无障碍的兜底：创维设置 → 通用 → 快捷键，可把遥控器快捷键绑到 Aerial（固件自带功能）。
-- `logcat -d` 读不了（`logcat read failure`）。
-
-## 6H70_M9S（50M9S）后续（#1731，2026-12-05 报告人实测，2.21）
-
-- 首页属性的改回发生在 logd 起来之前，日志里没有 `sky_prop` 行（手工 `setprop` 会留 `sky_prop uid[2000]`）。
-- `persist.service.homepage.cls` 要写全限定类名 `app.orchard.tv.MainActivity`：固件按 `pkg + "/" + cls` 拼，写 `.MainActivity` 会让 SLauncher 抛 `ActivityNotFoundException`。
-- 酷开首页当政时 `enabled_accessibility_services` 里的守护会消失，属性改回 Aerial 后 0.3 秒内回来，两者联动。
-- 11 月下旬 `set-home-activity` 后 1 秒被卸载的现象 12 月初不再复现：同一操作成功并保持，主页键、开机都回 Aerial。报告人推测包名名单是动态下发的。
-
-## 手机上的 ADB 工具在创维上授不了权（#1896，8H42）
-
-报告人实测：手机 App 连电视 ADB 在创维上拿不到 user 0 的授权，开不了无障碍，还要用电脑 `adb`。创维装 Aerial 请用电脑跑安装命令。
-
-## 85A6F Ultra / AC11H（安卓 12）：SkyRMService 名单和 NOT_VISIBLE（#1933 报告人实测 2026-12-12，#1992）
-
-- 固件的「开机自启 / 后台保留」名单在 `skyresource` 服务（`android.skyworth.skymonitor.ISkyResourceManager`）。两条命令都返回 0 并生效（重装 Aerial 后要重设）：
-  ```
-  adb shell service call skyresource 5 s16 app.orchard.tv i32 0 i32 1   # 开机自启
-  adb shell service call skyresource 5 s16 app.orchard.tv i32 1 i32 2   # 后台保留
-  ```
-  设完打开影视仓，Aerial 不再 6 秒内被 `am_kill`。没写进安装脚本，只在 issue 里给用户。
-- 普通方式启动的 Aerial 窗口 `visible=false`，HOME intent（`-c HOME -p app.orchard.tv -f 0x10200000`）启动正常，和 titanite 安卓 13 一样。main（2026-12-13，未发版）：`MainActivity.hidesStandardTasks` 对 `com.tianci.system` 从安卓 13 扩到安卓 12（0aa6bad）。没在创维真机上验证。

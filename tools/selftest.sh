@@ -5,7 +5,7 @@
 # each input. Each check prints PASS / FAIL / SKIP with what it saw, and the end has a JSON block.
 #
 #   TV=<tv-ip> tools/selftest.sh
-#   curl -fsSL https://aerial.qust.me/tools/selftest.sh | TV=<tv-ip> bash
+#   curl -fsSL https://tv.weenas.com/tools/selftest.sh | TV=<tv-ip> bash
 #
 # Optional, each asks nothing and only runs when set:
 #   STANDBY=1  put the TV in standby for 70 s and wake it (Xiaomi turns ADB off in standby; the
@@ -24,7 +24,7 @@ command -v adb >/dev/null || { echo "adb not found. macOS: brew install android-
 # The timings and timeouts below are perl's: without it every wait ended at once, and a Home that
 # worked was reported FAIL (issue #1208, the reporter's agent).
 command -v perl >/dev/null || { echo "perl not found; this script times each check with it. Linux: install perl; Windows: run it in Git Bash, which has perl." >&2; exit 1; }
-PKG=app.orchard.tv
+PKG=com.weenas.tv
 case "$TV" in *:*) SERIAL="$TV" ;; *) SERIAL="$TV:5555" ;; esac
 export ANDROID_SERIAL="$SERIAL"
 
@@ -38,7 +38,7 @@ connect || { echo "Could not connect to $SERIAL. Check that ADB debugging is on,
 # </dev/null: adb forwards stdin, which under `curl | bash` is the rest of this script.
 sh_() { adb shell "$@" </dev/null 2>/dev/null | tr -d '\r'; }
 now() { perl -MTime::HiRes=time -e 'printf "%.1f", time'; }
-config() { sh_ am broadcast -a app.orchard.tv.CONFIG -n "$PKG/.guard.ConfigReceiver" "$@" | sed -n 's/.*data="\(.*\)"$/\1/p'; }
+config() { sh_ am broadcast -a com.weenas.tv.CONFIG -n "$PKG/.guard.ConfigReceiver" "$@" | sed -n 's/.*data="\(.*\)"$/\1/p'; }
 
 # The package of the window with focus: mCurrentFocus, else the focused app (Android 5-9 differ).
 fg() {
@@ -102,12 +102,7 @@ fi
 # What Aerial needs to switch Home Guard on itself; an APK installed without install.sh has neither
 # (issue #853), and Android 13+ restricts one installed from a file (issues #811 #829).
 if [ "${HOME_TO%%/*}" != "$PKG" ] && [ "${BOUND:-0}" -eq 0 ]; then
-  # Android 6+ prints "…WRITE_SECURE_SETTINGS: granted=true"; 5.x lists the name under
-  # grantedPermissions instead, and the check said "not granted" there (Skyworth 8H29_V30, #1904).
-  sh_ dumpsys package "$PKG" | awk '/WRITE_SECURE_SETTINGS: granted=true/ { ok = 1 }
-      /grantedPermissions:/ { list = 1; next }
-      list && /^ *[a-z][A-Za-z0-9_.]*$/ { if ($1 == "android.permission.WRITE_SECURE_SETTINGS") ok = 1; next }
-      { list = 0 } END { exit !ok }' ||
+  sh_ dumpsys package "$PKG" | grep -q "WRITE_SECURE_SETTINGS: granted=true" ||
     echo "  (WRITE_SECURE_SETTINGS is not granted: run install.sh repair, or the pm grant line of the install steps)"
   sh_ appops get "$PKG" ACCESS_RESTRICTED_SETTINGS | grep -q -E "deny|ignore" &&
     echo "  (ACCESS_RESTRICTED_SETTINGS is denied: adb shell appops set $PKG ACCESS_RESTRICTED_SETTINGS allow)"
@@ -230,4 +225,4 @@ echo '```'
 # Back on Aerial, as the TV was before.
 sh_ am start -n "$PKG/.MainActivity" >/dev/null
 echo >&2
-echo "Saved to $OUT. Paste it with tools/report.sh's output into https://github.com/pengchujin/aerial-tv/issues/new?template=device.yml" >&2
+echo "Saved to $OUT. Paste it with tools/report.sh's output into https://github.com/weenas/castbay-launcher/issues/new?template=device.yml" >&2

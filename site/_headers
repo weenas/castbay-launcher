@@ -4,11 +4,11 @@
   Cache-Control: no-cache
 /agent.md
   Content-Type: text/plain; charset=utf-8
-/en/agent.md
+/zh/agent.md
   Content-Type: text/plain; charset=utf-8
 /adapt.md
   Content-Type: text/plain; charset=utf-8
-/en/adapt.md
+/zh/adapt.md
   Content-Type: text/plain; charset=utf-8
 /*
   X-Content-Type-Options: nosniff

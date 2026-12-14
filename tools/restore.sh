@@ -2,11 +2,11 @@
 # Give Home back to the TV's own launcher.
 #
 #   TV=<tv-ip> tools/restore.sh              # stop taking over Home, keep Aerial installed
-#   TV=<tv-ip> tools/restore.sh --uninstall  # and remove Aerial (and Aerial Lite)
+#   TV=<tv-ip> tools/restore.sh --uninstall  # and remove CastBay Launcher
 # If you disabled the stock launcher by hand, also: adb shell pm enable <its package>
 set -euo pipefail
 : "${TV:?set TV to the TV IP address}"
-PKG=app.orchard.tv
+PKG=com.weenas.tv
 GUARD="$PKG/$PKG.guard.HomeGuardService"
 case "$TV" in *:*) SERIAL="$TV" ;; *) SERIAL="$TV:5555" ;; esac
 export ANDROID_SERIAL="$SERIAL"
@@ -89,14 +89,8 @@ if adb shell pm path com.mitv.tvhome 2>/dev/null | grep -q package: &&
     echo "Xiaomi: Home is PatchWall again; restart the TV once."
 fi
 
-# Aerial Lite (Android 4.x) takes over only as the home app the owner chose; nothing else to undo.
-LITE=app.orchard.tv.lite
-LITE_HERE=$(adb shell pm path "$LITE" 2>/dev/null | grep -c package: || true)
 if [ "${1:-}" = --uninstall ]; then
   adb shell pm path "$PKG" 2>/dev/null | grep -q package: && adb uninstall "$PKG"
-  [ "$LITE_HERE" = 0 ] || adb uninstall "$LITE"
-elif [ "$LITE_HERE" != 0 ]; then
-  echo "Aerial Lite stays the home screen while it is installed and chosen. Run with --uninstall, or on the TV: Settings > Apps > Aerial Lite > Clear defaults, then press Home and pick the TV's launcher."
 fi
 adb shell input keyevent KEYCODE_HOME
 echo "Home now: $(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME -c android.intent.category.DEFAULT | tail -n 1 | tr -d '\r')"

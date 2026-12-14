@@ -56,7 +56,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ShaderBrush
-import app.orchard.tv.ui.components.frozenDisplay
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.asImageBitmap
@@ -438,9 +437,6 @@ fun AppTile(
                 val shape = BitmapShader(smoothMask(w, h, Corner.toPx()), Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
                     .apply { setLocalMatrix(Matrix().apply { setScale(size.width / w, size.height / h) }) }
                 val rim = tileRim(w, h, Corner.toPx(), 0.5.dp.toPx())
-                var lastGlintLift = -1f
-                var lastGlintLean = Float.NaN
-                var cachedGlint: ShaderBrush? = null
                 onDrawBehind {
                     // Plate and logo are placed in the face's pixels; at focus the zoom undoes the scale.
                     val lifted = scale > (1f + FOCUSED_SCALE) / 2f
@@ -477,20 +473,12 @@ fun AppTile(
                     }
                     if (lift > 0.01f && !lite) {
                         // Light from above: a soft sheen across the top, brighter where the tile leans toward it.
-                        val lean = leanY.value
-                        val brush = cachedGlint.takeIf { lift == lastGlintLift && lean == lastGlintLean } ?: run {
-                            val glintX = size.width * (0.3f + lean / 7f * 0.25f)
-                            val glint = RadialGradient(
-                                glintX, -size.height * 0.25f, size.width * 0.75f,
-                                Color.White.copy(alpha = 0.28f * lift).toArgb(), Color.Transparent.toArgb(), Shader.TileMode.CLAMP,
-                            )
-                            ShaderBrush(ComposeShader(glint, shape, PorterDuff.Mode.DST_IN)).also {
-                                lastGlintLift = lift
-                                lastGlintLean = lean
-                                cachedGlint = it
-                            }
-                        }
-                        drawRect(brush, blendMode = BlendMode.Screen)
+                        val glintX = size.width * (0.3f + leanY.value / 7f * 0.25f)
+                        val glint = RadialGradient(
+                            glintX, -size.height * 0.25f, size.width * 0.75f,
+                            Color.White.copy(alpha = 0.28f * lift).toArgb(), Color.Transparent.toArgb(), Shader.TileMode.CLAMP,
+                        )
+                        drawRect(ShaderBrush(ComposeShader(glint, shape, PorterDuff.Mode.DST_IN)), blendMode = BlendMode.Screen)
                     }
                     // A focused tile's rim catches a little more light.
                     if (lift > 0.01f) drawImage(rim, dstSize = full, alpha = 0.08f * lift)
@@ -670,7 +658,7 @@ private fun tileFace(back: ImageBitmap, w: Int, h: Int, radius: Float, rimWidth:
         drawPath(smoothRectPath(Rect(0f, 0f, w.toFloat(), h.toFloat()), radius).asAndroidPath(), fill)
         drawBitmap(tileRim(w, h, radius, rimWidth, RIM_AT_REST).asAndroidBitmap(), 0f, 0f, null)
     }
-    return bitmap.frozenDisplay().asImageBitmap()
+    return bitmap.frozen().asImageBitmap()
 }
 
 /** The tile's rim: a hairline just inside its continuous outline, white at [alpha] on clear. */
@@ -701,7 +689,7 @@ private fun tileShadow(w: Int, h: Int, corner: Float, blur: Float): TileShadow =
             },
         )
     }
-    TileShadow(bitmap.frozenDisplay().asImageBitmap(), ext)
+    TileShadow(bitmap.frozen().asImageBitmap(), ext)
 }
 
 /** The high-contrast frame at its full gap; [ext] px of the picture lie outside the tile on each side. */
@@ -735,5 +723,5 @@ private fun ringFrame(w: Int, h: Int, corner: Float, gap: Float, width: Float, d
         })
         // A thin inner line of light, the glass's thickness.
         canvas.drawPath(around(out - width / 2 - 0.75f * dp), line(dp, Color.White.copy(alpha = 0.35f)))
-        RingFrame(bitmap.frozenDisplay().asImageBitmap(), ext)
+        RingFrame(bitmap.frozen().asImageBitmap(), ext)
     }

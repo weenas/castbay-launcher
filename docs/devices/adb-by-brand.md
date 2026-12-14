@@ -74,7 +74,7 @@ adb connect <电视IP>:<无线调试主页上的端口>   # 和上面不是同�
 ```
 
 连上后照常 `adb install`、授权。想以后直接用 `<电视IP>:5555`，连上时运行一次 `adb tcpip 5555`；
-这台电脑已经配对过，不用再配对。`install.sh` 和 `site/agent.md` 会引导这一步。
+这台电脑已经配对过，不用再配对。`install.sh` 和 `site/zh/agent.md` 会引导这一步。
 部分同平台的 TCL 固件没有配对码入口：Q10M（[#31](https://github.com/pengchujin/aerial-tv/issues/31)
 的实机反馈，只有动态端口，没有无线调试详情页）。鹤 6 Ultra（Android 14）上有用户用 USB A 对 A 线
 把电视连到电脑（电脑插 USB 3.0 口、电视插 USB 2.0 口），先走有线 adb 授权，再执行一次 `adb tcpip 5555`，见 [tcl-mt9655-cn.md](tcl-mt9655-cn.md)。
@@ -101,4 +101,4 @@ adb connect <电视IP>:<无线调试主页上的端口>   # 和上面不是同�
 有用户用手机上的「甲壳虫 ADB 助手」「超级小爱」装成功过，本仓库没有逐一实测。
 大致步骤和电脑一样：手机连同一个 Wi-Fi，连到 `<电视IP>:5555`，在电视上选「始终允许」，
 再用工具安装 APK、授予权限。手机工具一般不能执行全部命令，装好后最好再用电脑或 Agent 跑一遍
-[验收](../../site/agent.md#验收必须做)。
+[验收](../../site/zh/agent.md#验收必须做)。

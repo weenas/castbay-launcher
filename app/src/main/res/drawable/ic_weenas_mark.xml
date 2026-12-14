@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transparent foreground mark from the current Weenas launcher icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M7,0h25a7,7 0,0 1,7 7v15a7,7 0,0 1,-7 7h-25a7,7 0,0 1,-7 -7v-15a7,7 0,0 1,7 -7zM50,0h7a7,7 0,0 1,7 7v15a7,7 0,0 1,-7 7h-7a7,7 0,0 1,-7 -7v-15a7,7 0,0 1,7 -7zM7,35h15a7,7 0,0 1,7 7v15a7,7 0,0 1,-7 7h-15a7,7 0,0 1,-7 -7v-15a7,7 0,0 1,7 -7zM42,35h15a7,7 0,0 1,7 7v15a7,7 0,0 1,-7 7h-15a7,7 0,0 1,-7 -7v-15a7,7 0,0 1,7 -7z" />
+</vector>

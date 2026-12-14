@@ -14,8 +14,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.content.edit
 import app.orchard.tv.ui.components.UhdCanvas
-import app.orchard.tv.ui.components.allowHardwareBitmaps
-import app.orchard.tv.ui.components.frozenDisplay
+import app.orchard.tv.R
 import app.orchard.tv.BuildConfig
 import app.orchard.tv.guard.GuardSetup
 import app.orchard.tv.settings.AerialSettings
@@ -372,12 +371,7 @@ object Wallpapers {
         if (poster.exists()) return
         val part = File(poster.path + ".part")
         runCatching {
-            val scaled = Images.cover(frame, POSTER_W, POSTER_H)
-            try {
-                part.outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, 85, it) }
-            } finally {
-                if (scaled !== frame) scaled.recycle()
-            }
+            part.outputStream().use { Images.cover(frame, POSTER_W, POSTER_H).compress(Bitmap.CompressFormat.JPEG, 85, it) }
             check(part.renameTo(poster))
         }.onFailure { part.delete(); Log.w(TAG, "could not keep a video's poster", it) }
     }
@@ -398,7 +392,7 @@ object Wallpapers {
             mmr.setDataSource(film.file.path)
             val frame = mmr.getFrameAtTime(0) ?: return null.also { DiagLog.i("video poster: no frame of ${film.id}") }
             keepPoster(film, frame)
-            Images.cover(frame, w, h).also { if (it !== frame) frame.recycle() }
+            Images.cover(frame, w, h)
         } catch (e: Exception) {
             DiagLog.i("video poster: ${film.id} not read (${e.javaClass.simpleName})")
             null
@@ -422,7 +416,7 @@ object Wallpapers {
             }
             DiagLog.i("video poster: ${film.id} read in the app (${frame.codec}, ${frame.readMs + frame.decodeMs + frame.convertMs} ms)")
             keepPoster(film, frame.bitmap)
-            Images.cover(frame.bitmap, w, h).also { if (it !== frame.bitmap) frame.bitmap.recycle() }
+            Images.cover(frame.bitmap, w, h)
         }.onFailure {
             keyFrameFailed += film.id
             DiagLog.i("video poster: ${film.id} not read in the app (${it.javaClass.simpleName} ${it.message.orEmpty().take(60)})")
@@ -472,17 +466,7 @@ object Wallpapers {
             }
             backdrop = bmp?.asImageBitmap()
             frosted = frost?.asImageBitmap()
-            if (key != null && bmp != null && frost != null) {
-                saveBaked(key, bmp, frost)
-                if (backdrop?.asAndroidBitmap() === bmp) {
-                    val hw = withContext(Dispatchers.Default) { bmp.frozenDisplay(recycleOriginal = false) }
-                    if (backdrop?.asAndroidBitmap() === bmp && hw !== bmp) {
-                        backdrop = hw.asImageBitmap()
-                    } else if (hw !== bmp) {
-                        hw.recycle()
-                    }
-                }
-            }
+            if (key != null && bmp != null && frost != null) saveBaked(key, bmp, frost)
         }
     }
 
@@ -518,12 +502,9 @@ object Wallpapers {
         if (selectedId == AUTO) return
         runCatching {
             val key = File(bakedDir, "key").takeIf { it.exists() }?.readText() ?: return
-            val opts = if (allowHardwareBitmaps && Build.VERSION.SDK_INT >= 26) {
-                BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.HARDWARE; inMutable = false }
-            } else null
-            val home = BitmapFactory.decodeFile(File(bakedDir, "home.jpg").path, opts) ?: return
+            val home = BitmapFactory.decodeFile(File(bakedDir, "home.jpg").path) ?: return
             val frost = BitmapFactory.decodeFile(File(bakedDir, "frost.png").path) ?: return
-            if (home.width != screenW || home.height != screenH) { home.recycle(); frost.recycle(); return }
+            if (home.width != screenW || home.height != screenH) return
             backdrop = home.asImageBitmap()
             frosted = frost.asImageBitmap()
             bakedKey = key
@@ -789,13 +770,7 @@ object Wallpapers {
         filmFrost = withContext(Dispatchers.Default) {
             val src = start.asAndroidBitmap()
             val quarter = Bitmap.createScaledBitmap(src, src.width / 4, src.height / 4, true)
-            val tiny = Bitmap.createScaledBitmap(quarter, 16, 9, true)
-            if (quarter !== src) quarter.recycle()
-            try {
-                Images.frost(tiny)
-            } finally {
-                if (tiny !== src) tiny.recycle()
-            }
+            Images.frost(Bitmap.createScaledBitmap(quarter, 16, 9, true))
         }.asImageBitmap()
     }
 
@@ -847,17 +822,16 @@ object Wallpapers {
 
     private fun rebuildList() {
         val daily = readDailyIndex().map { Wallpaper("daily:${it.first}", WallpaperKind.Daily, it.second, it.third) }
-        val zh = Locale.getDefault().language == "zh"
-        val builtins = Gradients.presets.map { Wallpaper("grad:${it.key}", WallpaperKind.Builtin, if (zh) it.nameZh else it.nameEn) }
+        val builtins = Gradients.presets.map { Wallpaper("grad:${it.key}", WallpaperKind.Builtin, app.getString(it.nameRes)) }
         val photos = (photoDir.listFiles { f -> f.extension == "jpg" } ?: emptyArray())
             .sortedByDescending { it.lastModified() }
-            .map { Wallpaper("photo:${it.nameWithoutExtension}", WallpaperKind.Photo, if (zh) "我的照片" else "My Photo") }
-        val auto = Wallpaper(AUTO, WallpaperKind.Auto, if (zh) "跟随 App" else "Follow App")
-        val live = Wallpaper(LIVE, WallpaperKind.Live, if (zh) "航拍" else "Aerial")
+            .map { Wallpaper("photo:${it.nameWithoutExtension}", WallpaperKind.Photo, app.getString(R.string.wallpaper_my_photos)) }
+        val auto = Wallpaper(AUTO, WallpaperKind.Auto, app.getString(R.string.wallpaper_follow_app))
+        val live = Wallpaper(LIVE, WallpaperKind.Live, app.getString(R.string.wallpaper_aerial))
         // All of them in turn, then each on its own (#762); the pickers show the first only for two or more.
         val films = ScreensaverVideos.all(app)
         val videos = if (films.isEmpty()) emptyList() else
-            listOf(Wallpaper(VIDEOS, WallpaperKind.Video, if (zh) "我的视频 · 轮播" else "My Videos, In Turn")) +
+            listOf(Wallpaper(VIDEOS, WallpaperKind.Video, app.getString(R.string.wallpaper_my_videos_turn))) +
                 films.map { Wallpaper(VIDEO_PREFIX + it.id, WallpaperKind.Video, it.name.substringBeforeLast('.').ifBlank { it.name }) }
         val inputs = sources.map { (id, name) -> Wallpaper(SOURCE_PREFIX + id, WallpaperKind.Source, name) }
         items = listOf(live) + videos + daily + builtins + photos + auto + inputs
@@ -974,34 +948,14 @@ object Wallpapers {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 10_000
         c.readTimeout = 20_000
-        return try {
-            c.inputStream.use { input ->
-                val out = java.io.ByteArrayOutputStream()
-                val buf = ByteArray(16 * 1024)
-                var total = 0
-                while (true) {
-                    val n = input.read(buf)
-                    if (n < 0) break
-                    total += n
-                    if (total > MAX_DAILY_BYTES) error("wallpaper response too large")
-                    out.write(buf, 0, n)
-                }
-                out.toByteArray()
-            }
-        } finally {
-            c.disconnect()
-        }
+        return c.inputStream.use { it.readBytes() }.also { c.disconnect() }
     }
-
-    private const val MAX_DAILY_BYTES = 16 * 1024 * 1024
-    private const val MIN_PHOTO_FREE_BYTES = 256L * 1024 * 1024
 
     // ---- uploads ----
 
     /** Stores an uploaded picture, halved until its longer side is under 5120 px, and returns its id. */
     suspend fun addPhoto(input: InputStream): String? = io.withLock {
         val id = withContext(Dispatchers.IO) {
-            if (photoDir.usableSpace < MIN_PHOTO_FREE_BYTES) return@withContext null
             val tmp = File.createTempFile("upload", ".bin", app.cacheDir)
             try {
                 tmp.outputStream().use { input.copyTo(it) }

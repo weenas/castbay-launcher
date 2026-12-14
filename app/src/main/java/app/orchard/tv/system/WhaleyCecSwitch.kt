@@ -43,7 +43,6 @@ object WhaleyCecSwitch {
         if (running) return
         running = true
         worker.post {
-            if (!running) return@post
             wake = WhaleyCecWake()
             register()
             poll()
@@ -54,9 +53,9 @@ object WhaleyCecSwitch {
         activity = null
         if (!running) return
         running = false
-        worker.removeCallbacksAndMessages(null)
         worker.post {
-            if (!running) unregister()
+            worker.removeCallbacksAndMessages(null)
+            unregister()
         }
     }
 

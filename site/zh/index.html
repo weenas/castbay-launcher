@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+  // Open the page in the browser's language, unless the visitor picked one with the switcher.
+  (function () {
+    if (/bot|crawl|spider|slurp/i.test(navigator.userAgent)) return;
+    var saved; try { saved = localStorage.getItem('aerial-lang'); } catch (e) {}
+    var lang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    if (saved ? saved === 'en' : !/^zh/i.test(lang)) location.replace('/' + location.hash);
+  })();
+</script>
+<title>映湾桌面｜你的电视，你的桌面</title>
+<meta name="description" content="以投屏为中心的 Android TV 电视桌面：把机顶盒、游戏机和 HDMI 信号源放在 App 旁边，按一下回到正在看的内容。">
+<link rel="canonical" href="https://tv.weenas.com/zh/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="映湾桌面">
+<meta property="og:url" content="https://tv.weenas.com/zh/">
+<meta property="og:title" content="映湾桌面｜你的电视，你的桌面">
+<meta property="og:description" content="把机顶盒、游戏机和 HDMI 信号源放在 App 旁边，按一下回到正在看的内容。">
+<meta property="og:image" content="https://tv.weenas.com/img/og-yingwan-desktop-v2.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="1024">
+<meta property="og:image:alt" content="映湾桌面标志：深紫底色上的青色、浅色和橙色方块">
+<meta name="theme-color" content="#211638">
+<link rel="alternate" hreflang="zh-CN" href="https://tv.weenas.com/zh/">
+<link rel="alternate" hreflang="en" href="https://tv.weenas.com/">
+<link rel="alternate" hreflang="x-default" href="https://tv.weenas.com/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css?v=16">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="映湾桌面"><svg width="32" height="32" viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="49" fill="#211638"/><rect x="52" y="52" width="92" height="70" rx="16" fill="#79D9F7"/><rect x="155" y="52" width="49" height="70" rx="14" fill="#E8F7FF"/><rect x="52" y="134" width="70" height="70" rx="15" fill="#E8F7FF"/><rect x="134" y="134" width="70" height="70" rx="15" fill="#FFB36B"/></svg> 映湾桌面</a>
+    <div class="links">
+      <a href="#how">开机与唤醒</a>
+      <a href="#features">遥控器体验</a>
+      <a href="#faq">常见问题</a>
+      <a href="/zh/changelog/">更新日志</a>
+      <a href="/zh/privacy/">隐私政策</a>
+      <a href="https://github.com/weenas/castbay-launcher">GitHub</a>
+    </div>
+    <a class="lang" href="/" data-lang="en" hreflang="en" lang="en">English</a>
+    <a class="cta" href="../download/castbay-tv.apk">下载</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow">以投屏为中心，为 Android TV 设计</p>
+    <h1>你的电视，<br>你的桌面</h1>
+    <p class="lede">把机顶盒、游戏机和直播电视放在桌面中心。将 HDMI 信号源固定在 App 旁边、标记设备名称，按一下回到正在投屏的内容。</p>
+    <div class="actions">
+      <a class="btn primary" href="#how">看看它如何工作</a>
+      <a class="btn ghost" href="/zh/changelog/">查看更新日志</a>
+    </div>
+    <div class="tv reveal">
+      <div class="glow"></div>
+      <div class="screen compare" id="compare" role="slider" tabindex="0" aria-label="电视自带的桌面和映湾桌面的对比，左右移动查看" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <img class="before" src="../img/stock-sony.jpg?v=184" alt="Sony 电视原始桌面：顶部导航、影视内容推荐和应用入口" width="1600" height="900">
+        <div class="after"><img src="../img/home.jpg?v=184" alt="映湾桌面首页：Sony 电视上的应用图标和底部应用栏" width="1600" height="900"></div>
+        <div class="divider" aria-hidden="true"><span class="knob"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span></div>
+      </div>
+      <div class="stand"></div>
+      <div class="compare-legend">
+        <button type="button" class="replay"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>再看一遍</button>
+        <span class="compare-caption"><b class="compare-yingwan">映湾桌面</b><i aria-hidden="true">↔</i><b class="compare-stock">电视原生桌面</b></span>
+        <span class="compare-hint">在画面上左右移动鼠标对比</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="alt" id="how">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">先看真实运行方式</p>
+      <h2>开机、按 Home、<br>待机唤醒，都有交代。</h2>
+      <p>不同电视接管主屏幕的方式不一样。映湾桌面尽量利用系统默认桌面和设备适配，不需要 root，也不会停用系统应用；具体支持范围列在下方。</p>
+    </div>
+    <div class="grid3 reveal">
+      <div class="tile">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></div>
+        <h4>按 Home 回到常用入口</h4>
+        <p>能设成默认桌面就设；不行就由桌面守护把它拉回来。原来的桌面也还在。</p>
+      </div>
+      <div class="tile">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M3 12h4M17 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></div>
+        <h4>待机后尽快恢复</h4>
+        <p>小米待机会强停第三方 App，映湾桌面会马上被系统拉起来。</p>
+      </div>
+      <div class="tile">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg></div>
+        <h4>开机自动进入</h4>
+        <p>开机自动接管。TCL 的自启拦截，安装脚本会帮你放行。</p>
+      </div>
+    </div>
+    <div class="devices reveal">
+      <span class="chip"><b>小米 / Redmi</b> · Android 6–14</span>
+      <span class="chip"><b>TCL</b> · Android 8–11</span>
+      <span class="chip"><b>创维 / 酷开</b> · Android 11</span>
+      <span class="chip"><b>索尼 BRAVIA</b> · Android 10–14</span>
+      <span class="chip"><b>康佳</b> · Android 9</span>
+      <span class="chip"><b>盒子和投影仪</b> · 极米、大眼橙、极光盒子</span>
+    </div>
+    <p class="note devices-note reveal">海信 / Vidda 和部分酷开开机会先进原桌面，雷鸟 MT9655 机型暂时接管不了。</p>
+  </div>
+</section>
+
+
+
+<section id="features">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">遥控器优先</p>
+      <h2>坐在沙发上，<br>常用操作少绕几步。</h2>
+      <p>看映湾桌面在电视上的真实交互：整理应用、打开控制中心，再按自己的习惯调整首页。</p>
+    </div>
+
+    <div class="feature reveal">
+      <div class="shot"><span class="shot-tag">实机 · Sony BRAVIA</span><img src="../img/menu.jpg?v=185" alt="长按应用后出现的遥控器菜单" loading="lazy" width="1600" height="900"></div>
+      <div>
+        <p class="kicker">整理应用 · 长按 OK</p>
+        <h3>想整理时，<br>不用离开主屏幕。</h3>
+        <p>从遥控器长按菜单即可移动、隐藏或查看应用信息，也能设定开机时直接打开的应用或信号源。</p>
+      </div>
+    </div>
+
+    <div class="feature flip reveal">
+      <div class="shot"><span class="shot-tag">实机 · Sony BRAVIA</span><img src="../img/control-center.jpg?v=185" alt="电视上的映湾控制中心" loading="lazy" width="1600" height="900"></div>
+      <div>
+        <p class="kicker">高频设置 · 控制中心</p>
+        <h3>切换信号源和常用设置，<br>从一个地方开始。</h3>
+        <p>把输入源、网络、音量、亮度等常用控制放在一起；需要时从首页就能打开，不必在系统菜单里层层查找。</p>
+      </div>
+    </div>
+
+    <div class="feature reveal">
+      <div class="shot"><span class="shot-tag">实机 · Sony BRAVIA</span><img src="../img/columns.jpg?v=185" alt="映湾桌面的主屏幕布局设置" loading="lazy" width="1600" height="900"></div>
+      <div>
+        <p class="kicker">按你的客厅来 · 首页布局</p>
+        <h3>电视有多大，<br>首页就排得多合适。</h3>
+        <p>调整每排应用数量、单排或双排布局和应用名称，让常用入口适合你的屏幕与观看距离。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="appearance">
+  <div class="wrap">
+    <div class="head reveal">
+      <h2>桌面之外，<br>再挑一种客厅的氛围。</h2>
+      <p>壁纸和屏保是可选的视觉设置；先让主屏幕好用，再慢慢调整成自己喜欢的样子。</p>
+    </div>
+    <div class="gallery reveal">
+      <figure>
+        <div class="shot"><img src="../img/screensaver-aerial.jpg?v=184" alt="屏保画面：夕阳下的鲍威尔湖峡谷" loading="lazy" width="1600" height="900"></div>
+        <figcaption>鲍威尔湖峡谷，犹他州，美国</figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="../img/screensaver-video.jpg?v=184" alt="视频屏保：蕨类植物的卷曲嫩叶" loading="lazy" width="1600" height="900"></div>
+        <figcaption>视频屏保</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="feature reveal">
+      <div class="shot"><img src="../img/wallpaper.jpg?v=184" alt="个性设置：壁纸分类和每日一图选择" loading="lazy" width="1600" height="900"></div>
+      <div>
+        <p class="kicker">壁纸</p>
+        <h3>会动的风景，<br>或者你的照片。</h3>
+        <p>航拍壁纸停在主屏幕时在 App 后面慢慢播放，按任意键停在当前画面。也可以选必应每日一图、14 张 Mac 风格的内置壁纸，或者从手机传的照片和视频。</p>
+      </div>
+    </div>
+    <div class="phone-row reveal" style="margin-top:110px">
+      <div>
+        <p class="kicker">用手机设置</p>
+        <h3 class="sub">扫一下，<br>不用遥控器打字。</h3>
+        <p class="muted">扫电视上的二维码，在手机上整理主屏幕（拖动排序、改名、换图标、文件夹、隐藏、加 HDMI），还能传照片和视频、选壁纸、换屏保。</p>
+        <p class="muted"><strong>v1.0.6 改进电视兼容性与稳定性。</strong>优化多款电视的输入源、亮度和系统守护，并改进开机恢复与状态刷新。</p>
+      </div>
+      <div class="phone"><img src="../img/phone.jpg?v=147" alt="手机设置页的主屏幕标签：和电视一样的图标网格" loading="lazy" width="780" height="1384"></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="faq">
+  <div class="wrap" style="max-width:860px">
+    <div class="head reveal" style="margin-bottom:24px"><h2>常见问题</h2></div>
+    <div class="reveal">
+      <details>
+        <summary>会员、小爱同学、小米账号和有线电视受影响吗？</summary>
+        <p>都不受影响。映湾桌面只换桌面：小米 / TCL 的会员、小爱同学、小米账号、有线电视都照常使用，原来的桌面也能从 App 列表打开。</p>
+      </details>
+      <details>
+        <summary>小米影视、PatchWall 的内容去哪了？</summary>
+        <p>从「桌面」磁贴进去就是原来的 PatchWall，推荐和会员内容都在。开机广告是固件播的，映湾桌面去不掉。</p>
+      </details>
+      <details>
+        <summary>需要哪些权限？</summary>
+        <p><code>WRITE_SECURE_SETTINGS</code>：桌面守护被关掉后重新打开。通知监听：被杀后由系统拉起，不读通知。无障碍：只看哪个窗口在前台，不读屏幕内容。定位：只用来显示 Wi-Fi 名称。</p>
+      </details>
+      <details>
+        <summary>航拍影片从哪来？费流量吗？</summary>
+        <p>直接从 Apple 的服务器播放，1080p，码率约 15–20 Mbps。连不上时自动改用照片屏保。</p>
+      </details>
+      <details>
+        <summary>我的电视能用吗？</summary>
+        <p>不在列表里的大概率也可以，原生 Android TV / Google TV 最省事。当前公开版本需要 Android 5.0 或更新版本；LG webOS、三星 Tizen、华为鸿蒙智慧屏的系统不一样，装不了。老乐视、荣耀智慧屏、老康佳（看不到版本号）等机型打不开 ADB，暂时没有办法。老电视或内存小的电视会自动用「流畅」效果，也可以在 个性化 → 效果 里手动选。</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      映湾桌面是独立的项目，与 Apple、小米、TCL、海尔、OPPO、索尼均无关联，品牌标志归各自所有者。<br>
+      航拍影片版权归 Apple 所有；每日精选图片来自必应，版权归原作者所有。<br>
+      映湾桌面基于 <a href="https://github.com/pengchujin/aerial-tv">Aerial</a> 开源项目（pengchujin，MIT 许可）开发。
+    </div>
+    <div><a href="../download/castbay-tv.apk">下载</a> · <a href="/zh/privacy/">隐私政策</a> · <a href="/" data-lang="en" lang="en">English</a></div>
+  </div>
+</footer>
+
+<script src="../app.js?v=7"></script>
+</body>
+</html>

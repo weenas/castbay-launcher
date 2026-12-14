@@ -1,0 +1,70 @@
+name: Sync from upstream
+
+on:
+  schedule:
+    - cron: '0 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: false
+
+      - name: Merge upstream main
+        run: |
+          set -e
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git remote add upstream https://github.com/pengchujin/aerial-tv.git 2>/dev/null || true
+          git fetch --no-tags upstream main:refs/remotes/upstream/main
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo 'Already up to date.'
+            exit 0
+          fi
+          UPSTREAM=$(git rev-parse upstream/main)
+          if git merge --no-edit upstream/main; then
+            git push origin main
+            echo "Synced to $UPSTREAM."
+            exit 0
+          fi
+
+          CONFLICTS=$(git diff --name-only --diff-filter=U)
+          if [ "$CONFLICTS" = "app/build.gradle.kts" ] && python3 tools/resolve-upstream-version-conflict.py app/build.gradle.kts; then
+            git add app/build.gradle.kts
+            if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+              echo '::error::Unexpected unresolved files after version conflict resolution.'
+              git merge --abort
+              exit 1
+            fi
+            git commit --no-edit
+            git push origin main
+            echo "Synced to $UPSTREAM; kept this fork's versionCode/versionName."
+            exit 0
+          fi
+
+          {
+            echo '## Upstream sync needs manual conflict resolution'
+            echo
+            echo "Merging upstream/main ($UPSTREAM) into main failed. The workflow only resolves versionCode/versionName conflicts in app/build.gradle.kts; all other conflicts require review."
+            echo
+            echo 'Conflicted paths:'
+            echo '```text'
+            printf '%s\n' "$CONFLICTS"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=Upstream sync conflict::Manual review required for: $CONFLICTS"
+          git merge --abort
+          exit 1

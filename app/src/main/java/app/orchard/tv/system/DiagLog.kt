@@ -51,14 +51,6 @@ object DiagLog {
     fun softLayer(context: Context): Boolean = prefs(context).getBoolean("soft_layer", false)
 
     /**
-     * Whether pictures drawn on Home (tiles, the plate, screensaver photos, the wallpaper) may be
-     * kept in graphics memory as HARDWARE bitmaps (Android 8+, since 2.27); hw_bitmaps false over
-     * ADB keeps them in the app's memory as before, for a TV where 2.27 brought a garbled screen
-     * and restarts (Hisense VIDAA T963D4, Amlogic T5M, Android 11, issue #1958). Read when Home starts.
-     */
-    fun hardwareBitmaps(context: Context): Boolean = prefs(context).getBoolean("hw_bitmaps", true)
-
-    /**
      * Whether Home's large clock is drawn from a picture made on the CPU (issue #1658): by default
      * on a GPU with OpenGL ES 2 only, where the large digits came out jagged (ZTE W152D, Mali-450);
      * soft_clock over ADB says yes or no on any TV.
@@ -136,14 +128,15 @@ object DiagLog {
     fun e(message: String, error: Throwable) = i("$message: ${Log.getStackTraceString(error)}")
 
     /** Logs whatever kills the process before it goes. */
-    fun catchCrashes() {
+    fun catchCrashes(context: Context) {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         if (previous is Crashes) return
-        Thread.setDefaultUncaughtExceptionHandler(Crashes(previous))
+        Thread.setDefaultUncaughtExceptionHandler(Crashes(context.applicationContext, previous))
     }
 
-    private class Crashes(val previous: Thread.UncaughtExceptionHandler?) : Thread.UncaughtExceptionHandler {
+    private class Crashes(val context: Context, val previous: Thread.UncaughtExceptionHandler?) : Thread.UncaughtExceptionHandler {
         override fun uncaughtException(t: Thread, e: Throwable) {
+            app.orchard.tv.telemetry.Telemetry.captureCrash(context, e)
             val f = file
             val line = "${synchronized(lines) { stamp.format(Date()) }} crash on ${t.name}: ${Log.getStackTraceString(e)}"
             Log.e(TAG, line)

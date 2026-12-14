@@ -1,15 +1,12 @@
 #!/usr/bin/env bash
-# Install Aerial on a TV over ADB and make it the home screen.
+# Install 映湾桌面 on a TV over ADB and make it the home screen.
 #
 #   TV=<tv-ip> tools/install.sh               # standard build (declares HOME)
-#   TV=<tv-ip> tools/install.sh guard         # for firmwares that refuse to install a launcher
 #   KEEP_ADB=1 TV=<tv-ip> tools/install.sh    # also switch ADB back on whenever the TV turns it off
 #   TV=<tv-ip> tools/install.sh repair        # Home went back to the TV's launcher: restart Home Guard
-#   TV=<tv-ip> tools/install.sh lite          # Aerial Lite; chosen by itself on Android 4.0-4.4,
-#                                             # refused on 5.0+ (FORCE_LITE=1 to try it there)
 #
-# The APK comes from the latest release (aerial.qust.me's copy, else GitHub): needs adb, curl
-# and unzip to check the download (and python3 on TCL TVs).
+# The APK comes from the latest GitHub release (weenas/castbay-launcher; castbay-tv.apk): needs adb, curl
+# and unzip to check the download.
 #   BUILD=1        build it from this checkout instead (JDK 17 + Android SDK)
 #   APK_FILE=<apk> install this file instead
 #   STAY_CONNECTED=1  stay connected to the TV afterwards (otherwise adb lets go of it at the end)
@@ -17,11 +14,11 @@
 # Takeover, gentlest first. Nothing is uninstalled or disabled:
 #   1. Ask Android: HOME role / preferred home activity. Works on stock Android TV and Google TV.
 #   2. If the firmware pins Home to its own launcher anyway (Xiaomi PatchWall, TCL, most China-market
-#      firmware), Aerial Home Guard takes over: an accessibility service that answers the Home key
+#      firmware), 映湾桌面 Home Guard takes over: an accessibility service that answers the Home key
 #      and steps in front of the stock launcher. Firmwares that force-stop third-party apps on standby
-#      (Xiaomi) switch accessibility services off; a notification-listener binding brings Aerial back
+#      (Xiaomi) switch accessibility services off; a notification-listener binding brings 映湾桌面 back
 #      (or, where Android refuses listeners, a sync adapter about 30 s later: guard/RevivalSync.kt)
-#      and Aerial switches the guard on again, which is what WRITE_SECURE_SETTINGS is granted for.
+#      and 映湾桌面 switches the guard on again, which is what WRITE_SECURE_SETTINGS is granted for.
 #
 # Firmwares that block every ADB install (TCL's package verifier) get it through TCL's own 多屏互动,
 # with one confirmation on the TV; failing that, the APK is pushed to Download and installed through
@@ -32,11 +29,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 : "${TV:?set TV to the TV IP address, e.g. TV=<tv-ip> $0}"
-REPO=pengchujin/aerial-tv
+REPO=weenas/castbay-launcher
 command -v adb >/dev/null || { echo "adb not found. macOS: brew install android-platform-tools; Linux: install android-tools / adb." >&2; exit 1; }
-FLAVOR="${1:-standard}"
-case "$FLAVOR" in standard|guard|repair|lite) ;; *) echo "flavor must be standard, guard or lite (or repair)" >&2; exit 1 ;; esac
-PKG=app.orchard.tv
+MODE="${1:-standard}"
+case "$MODE" in standard|repair) ;; *) echo "mode must be standard or repair" >&2; exit 1 ;; esac
+PKG=com.weenas.tv
 GUARD="$PKG/$PKG.guard.HomeGuardService"
 
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
@@ -112,34 +109,34 @@ fi
 # MiTV-MFTP0 (Android 9) kept the entry while system_server still pointed at the old APK directory
 # and never bound it (issue #72).
 # Some firmwares show the class name where the label goes (Xiaomi MiTV-ASTP0, Android 9, issue #183).
-guard_bound() { adb shell dumpsys accessibility 2>/dev/null | grep -q -E "label=(Aerial|app\.orchard\.tv)"; }
+guard_bound() { adb shell dumpsys accessibility 2>/dev/null | grep -q -E "label=(CastBay Launcher|映湾桌面|com\.weenas\.tv)"; }
 
 wait_guard() {
   for _ in $(seq 1 "$1"); do sleep 1; guard_bound && return 0; done
   return 1
 }
 
-# Stopping Aerial makes system_server load it afresh, from the APK that is really installed; the
+# Stopping 映湾桌面 makes system_server load it afresh, from the APK that is really installed; the
 # guard is bound again when it starts (verified on MiTV-MFTP0, issue #72).
-restart_aerial() {
+restart_yingwan() {
   adb shell am force-stop "$PKG"
   sleep 3
   adb shell am start -W -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
 }
 
-# Grants that only ADB can give; Aerial never asks for them on screen. Again on repair: an APK
+# Grants that only ADB can give; 映湾桌面 never asks for them on screen. Again on repair: an APK
 # installed without this script has none of them, and Home Guard never came on (issue #853).
 grant() {
   adb shell pm grant "$PKG" android.permission.ACCESS_FINE_LOCATION 2>/dev/null || true   # Wi-Fi name
   adb shell pm grant "$PKG" android.permission.WRITE_SECURE_SETTINGS 2>/dev/null || true  # keep Home Guard (and ADB) on
-  adb shell appops set "$PKG" SYSTEM_ALERT_WINDOW allow 2>/dev/null || true             # open Aerial after boot
+  adb shell appops set "$PKG" SYSTEM_ALERT_WINDOW allow 2>/dev/null || true             # open 映湾桌面 after boot
   adb shell appops set "$PKG" WRITE_SETTINGS allow 2>/dev/null || true                  # brightness
   adb shell appops set "$PKG" REQUEST_INSTALL_PACKAGES allow 2>/dev/null || true        # update from Control Center
   # What is in front, where a launcher hides from accessibility (Xiaomi Android 6, issue #81).
   # Android 5 knows the op only by this name.
   adb shell appops set "$PKG" GET_USAGE_STATS allow 2>/dev/null || true
   adb shell appops set "$PKG" android:get_usage_stats allow 2>/dev/null || true
-  # Android 13 and later restrict an app installed from a file (a USB stick, a file manager, Aerial's
+  # Android 13 and later restrict an app installed from a file (a USB stick, a file manager, 映湾桌面's
   # own update before 1.63): its accessibility service may not be switched on. Both TVs where Home
   # Guard kept going off had it denied (OBE R3 Ultra Max and TCL 75T7M Pro, Android 14, issues #811
   # #829). Older Android does not know the op, which is fine.
@@ -167,12 +164,16 @@ grant() {
 # Never pass an interrupted or corrupt download to the TV, even if curl exits successfully.
 # A subshell keeps this temporary-file trap separate from the ADB disconnect trap.
 download_apk() (
-  local flavor=$1 out="${TMPDIR:-/tmp}/aerial-$1.apk" partial url
+  local flavor=$1 asset out partial url
+  case "$flavor" in
+    standard) asset=castbay-tv.apk ;;
+    *) echo "unknown APK flavor: $flavor" >&2; return 1 ;;
+  esac
+  out="${TMPDIR:-/tmp}/$asset"
   command -v unzip >/dev/null || { echo "unzip is required to check downloaded APKs. Install unzip and run again." >&2; return 1; }
-  partial=$(mktemp "${TMPDIR:-/tmp}/aerial-$flavor.XXXXXX") || return 1
+  partial=$(mktemp "${TMPDIR:-/tmp}/${asset}.XXXXXX") || return 1
   trap 'rm -f "$partial"' EXIT
-  for url in "https://aerial.qust.me/download/aerial-$flavor.apk" \
-             "https://github.com/$REPO/releases/latest/download/aerial-$flavor.apk"; do
+  for url in "https://github.com/$REPO/releases/latest/download/$asset"; do
     echo "Downloading $url" >&2
     if curl -fL --progress-bar --connect-timeout 10 -o "$partial" "$url"; then
       if unzip -tq "$partial" </dev/null >/dev/null 2>&1; then
@@ -183,79 +184,44 @@ download_apk() (
       echo "Downloaded APK is incomplete or corrupt: $url" >&2
     fi
   done
-  echo "Could not download a complete aerial-$flavor.apk" >&2
+  echo "Could not download a complete $asset" >&2
   return 1
 )
 
-# Android 4.0-4.4 cannot run the full app (Jetpack Compose needs Android 5.0). Aerial Lite is a
-# separate package that declares HOME and has no Home Guard, so the owner picks it once in
-# Android's home chooser (docs/LITE.md). Nothing else from the steps below applies.
-# Each build is refused on the other side of 5.0: Android rejects the full app below 5.0 by itself,
-# but nothing stops Lite (minSdk 14) on a newer TV, where it would add a second HOME candidate next
-# to Aerial and the stock launcher. FORCE_LITE=1 is for trying Lite on a new TV (docs/LITE.md).
 SDK=$(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r')
-# Redmi Projector 4 / 5 Pro (model mt5873, Android 13): with Aerial as a default Home the TV hangs on
-# the boot animation, with no network and no ADB, until a factory reset (issue #684: 1.47 on, and
-# again on 1.85 in two boots of three). The guard build declares no Home and boots (#688; 1.82-guard
-# by a reporter on a Projector 4).
-if [ "$FLAVOR" = standard ] && [ "$(adb shell getprop ro.product.model 2>/dev/null | tr -d '\r')" = mt5873 ]; then
-  echo "This projector hangs at boot with a launcher build (issue #684): installing the guard build instead."
-  FLAVOR=guard
-fi
-OLD_ANDROID=0
-[ -n "$SDK" ] && [ "$SDK" -lt 21 ] 2>/dev/null && OLD_ANDROID=1
-if [ "$FLAVOR" = lite ] && [ "$OLD_ANDROID" = 0 ] && [ "${FORCE_LITE:-0}" != 1 ]; then
-  echo "This TV runs Android $(adb shell getprop ro.build.version.release | tr -d '\r'): Aerial Lite is only for Android 4.0-4.4. Run the command without \"lite\" to install Aerial." >&2
+if [ -z "$SDK" ] || [ "$SDK" -lt 21 ] 2>/dev/null; then
+  echo "CastBay Launcher requires Android 5.0 (SDK 21) or later; this TV reports SDK ${SDK:-unknown}." >&2
   exit 1
 fi
-if [ "$OLD_ANDROID" = 1 ] && [ -n "${1:-}" ] && [ "$FLAVOR" != lite ]; then
-  echo "This TV runs Android $(adb shell getprop ro.build.version.release | tr -d '\r'), and Aerial needs 5.0 or newer. Run the command without \"$FLAVOR\" to install Aerial Lite, the version for Android 4.0-4.4." >&2
+# Redmi Projector 4 / 5 Pro (model mt5873, Android 13) repeatedly hung at boot when the app was the
+# default Home (issue #684). The retired Guard build avoided this by omitting CATEGORY_HOME. The
+# single supported build declares HOME, so fail closed before changing this TV.
+if [ "$MODE" = standard ] && [ "$(adb shell getprop ro.product.model 2>/dev/null | tr -d '\r')" = mt5873 ]; then
+  echo "Installation stopped: this projector model has a documented boot hang when a launcher is set as Home (issue #684). The retired Guard build is no longer available." >&2
   exit 1
-fi
-if [ "$FLAVOR" = lite ] || [ "$OLD_ANDROID" = 1 ]; then
-  LITE=app.orchard.tv.lite
-  [ "$FLAVOR" = lite ] || echo "This TV runs Android $(adb shell getprop ro.build.version.release | tr -d '\r'): installing Aerial Lite, the version for Android 4.0-4.4 (first release, a beta)."
-  if [ -n "${APK_FILE:-}" ]; then APK=$APK_FILE
-  elif [ "${BUILD:-0}" = 1 ]; then ./gradlew -q --console=plain :lite:assembleRelease; APK=lite/build/outputs/apk/release/lite-release.apk
-  else
-    APK=$(download_apk lite)
-  fi
-  echo "Installing $APK"
-  OUT=$(adb install -r "$APK" 2>&1 | tr -d '\r') || true
-  echo "$OUT" | tail -n 2
-  echo "$OUT" | grep -q Success || { echo "Installing failed. Copy the APK to a USB drive and open it with the TV's file manager, or see https://aerial.qust.me/agent.md" >&2; exit 1; }
-  # Brightness on TVs that keep it in a secure or global setting (Xiaomi picture_backlight).
-  # Android 4.0 cannot grant it from the shell; the slider then opens the TV's picture settings.
-  adb shell pm grant "$LITE" android.permission.WRITE_SECURE_SETTINGS >/dev/null 2>&1 || true
-  adb shell am start -n "$LITE/.HomeActivity" >/dev/null 2>&1 || true
-  echo
-  echo "Aerial Lite is installed and open. Press Home on the remote; when Android asks which app to use,"
-  echo "choose Aerial Lite, then Always. If no question comes and the old launcher opens, the firmware"
-  echo "keeps Home for its own launcher: open Aerial Lite from the app list instead."
-  exit 0
 fi
 
-if [ "$FLAVOR" = repair ]; then
-  adb shell pm path "$PKG" >/dev/null 2>&1 || { echo "Aerial is not installed on this TV." >&2; exit 1; }
+if [ "$MODE" = repair ]; then
+  adb shell pm path "$PKG" >/dev/null 2>&1 || { echo "映湾桌面 is not installed on this TV." >&2; exit 1; }
   grant
-  restart_aerial
+  restart_yingwan
   if wait_guard 8; then echo "Home Guard is running again. Press Home on the remote."; exit 0; fi
-  echo "Aerial is open, but Home Guard is not running. Run the install command again." >&2
+  echo "映湾桌面 is open, but Home Guard is not running. Run the install command again." >&2
   exit 1
 fi
 
-# Path of the APK for a flavor: APK_FILE, a local build, or the latest release.
+# Path of the APK: APK_FILE, a local build, or the latest release.
 build() {
-  local flavor=$1
-  if [ -n "${APK_FILE:-}" ] && [ "$flavor" = "$FLAVOR" ]; then
+  local mode=$1
+  if [ -n "${APK_FILE:-}" ] && [ "$mode" = "$MODE" ]; then
     echo "$APK_FILE"
   elif [ "${BUILD:-0}" = 1 ]; then
-    local task="assemble$(tr '[:lower:]' '[:upper:]' <<< "${flavor:0:1}")${flavor:1}Release"
+    local task="assembleRelease"
     # build runs in a command substitution, where bash may clear errexit.
     ./gradlew -q --console=plain "$task" || return $?
-    echo "app/build/outputs/apk/$flavor/release/app-$flavor-release.apk"
+    echo "app/build/outputs/apk/release/app-release.apk"
   else
-    download_apk "$flavor"
+    download_apk "$mode"
   fi
 }
 
@@ -278,31 +244,10 @@ installed_now() {
   if [ -n "$WANT" ]; then [ "$now" = "$WANT" ]; else [ -n "$now" ] && [ "$now" != "$BEFORE" ]; fi
 }
 
-# TCL's 多屏互动 (system app) installs APKs that TCL's phone app pushes to it; tools/tcast-push.py
-# speaks that protocol. The TV downloads the APK from this computer through an ADB reverse tunnel,
-# so nothing is served on the network. The viewer confirms once on the TV (同意).
-tcast_install() {
-  local apk=$1 want=$2 dir srv rc=0 timeout_flag=-w
-  # Apple's nc uses -G for the connection timeout; Linux/OpenBSD nc has no -G.
-  [ "$(uname -s)" != Darwin ] || timeout_flag=-G
-  nc -z "$timeout_flag" 3 "${SERIAL%%:*}" 6553 >/dev/null 2>&1 || return 1
-  dir=$(mktemp -d)
-  cp "$apk" "$dir/Aerial.apk"
-  python3 -m http.server 8765 --bind 127.0.0.1 --directory "$dir" >/dev/null 2>&1 &
-  srv=$!
-  adb reverse tcp:8765 tcp:8765 >/dev/null
-  echo "Pushing Aerial through 多屏互动. On the TV, choose 同意 (Agree)."
-  python3 tools/tcast-push.py "${SERIAL%%:*}" http://127.0.0.1:8765/Aerial.apk "$PKG" Aerial "${want:-0}" 180 || rc=$?
-  adb reverse --remove tcp:8765 >/dev/null 2>&1 || true
-  { kill "$srv" && wait "$srv"; } 2>/dev/null || true
-  rm -rf "$dir"
-  return $rc
-}
-
 # From Android 9 the APK goes with its own dex metadata (assets/aerial-dm in release builds, as
-# Control Center's updates do), so Android compiles Aerial as it installs. Without it Xiaomi
+# Control Center's updates do), so Android compiles 映湾桌面 as it installs. Without it Xiaomi
 # MiTV-MFTR0 (Android 14) installs it interpreted and compiles "speed" as "speed-profile", which
-# straight after the install has no profile yet: Aerial stayed interpreted ("verify"), focus moves
+# straight after the install has no profile yet: 映湾桌面 stayed interpreted ("verify"), focus moves
 # over the aerial wallpaper at p90 46 ms against 28 ms compiled. Any failure falls back to the APK alone.
 install_apk() {
   local apk=$1 tmp out
@@ -322,7 +267,7 @@ install_apk() {
 }
 
 BEFORE=$(installed_code)
-APK=$(build "$FLAVOR")
+APK=$(build "$MODE")
 echo "Installing $APK"
 # Some firmwares exit 0 on a failed install (TCL p331, Android 5.1: "Failure [INSTALL_PARSE_FAILED_
 # INCONSISTENT_CERTIFICATES]" with exit 0, issue #1017), so only "Success" counts.
@@ -332,46 +277,17 @@ OUT=$(install_apk "$APK") || RC=$?
 if [ "$RC" -ne 0 ] || ! printf '%s\n' "$OUT" | grep -q Success; then
   echo "$OUT" >&2
   case "$OUT" in
-    *VERIFICATION_FAILURE*|*"install apk has be disabled from pm"*)
-      # TCL: ADB installs are refused outright, and so is any APK that declares a home screen and is
-      # not signed by TCL. The guard build declares none. TCL's Android 5.1 firmware (AOSP on p34a5,
-      # Amlogic T960, issue #1424) says it with its own text and no Failure code.
-      [ "$FLAVOR" = guard ] || APK=$(build guard)
-      WANT=$(version_code "$APK")
-      echo
-      TCAST_OK=0
-      if tcast_install "$APK" "$WANT"; then
-        TCAST_OK=1
-      else
-        # No 多屏互动: put the APK in Download and install it on the TV itself.
-        adb shell rm -f /sdcard/Download/Aerial.apk
-        adb push "$APK" /sdcard/Download/Aerial.apk >/dev/null
-        adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null 2>&1 || true
-        echo "This TV only installs apps from the TV itself. Aerial.apk is now in Download on the TV."
-        if adb shell pm path com.dangbeimarket >/dev/null 2>&1; then
-          adb shell am start -n com.dangbeimarket/.ui.apkmanager.ApkManagerActivity >/dev/null 2>&1 || true
-          echo "Dangbei's package manager is open on the TV: choose Aerial, then Install (confirm on the TV)."
-        else
-          echo "Open it with a file manager or an app store's local install already on the TV, and confirm."
-          echo "Do not install another app (an app store or a tool) to do this: Aerial is the only app this installs."
-        fi
-        echo -n "Waiting for the install"
-        for _ in $(seq 1 120); do
-          installed_now && break
-          echo -n "."; sleep 3
-        done
-        echo
-      fi
-      [ "$TCAST_OK" = 1 ] || installed_now || { echo "Aerial was not installed; nothing else was changed." >&2; exit 1; }
-      FLAVOR=guard
-      ;;
     *INCONSISTENT_CERTIFICATES*|*UPDATE_INCOMPATIBLE*)
-      echo "The Aerial on this TV is signed with another key (a build of someone else's), so it cannot be updated in place." >&2
+      echo "The 映湾桌面 on this TV is signed with another key (a build of someone else's), so it cannot be updated in place." >&2
       echo "Uninstall it first (this drops its settings, wallpapers and photos): adb uninstall $PKG" >&2
       exit 1
       ;;
+    *VERIFICATION_FAILURE*|*"install apk has be disabled from pm"*|*"INSTALL_FAILED_DUPLICATE_PERMISSION"*)
+      echo "This firmware refuses the single supported launcher APK because it declares the Android Home category. The retired Guard build is no longer available; installation stopped without changing system apps or settings." >&2
+      exit 1
+      ;;
     *)
-      [ "$FLAVOR" = standard ] && echo "This firmware may refuse apps that declare a home screen. Try: TV=$TV $0 guard" >&2
+      echo "The CastBay Launcher APK could not be installed. No alternate launcher build is available." >&2
       exit 1
       ;;
   esac
@@ -379,24 +295,24 @@ fi
 
 grant
 # Android 9 on Xiaomi MiTV-MFTP0 reports success but never binds it (issue #72): low-RAM devices
-# get no notification listeners at all. Aerial's sync adapter brings it back there instead, later.
+# get no notification listeners at all. 映湾桌面's sync adapter brings it back there instead, later.
 if ! adb shell dumpsys notification 2>/dev/null | grep -q "$PKG/$PKG.guard.RevivalListener"; then
-  echo "Note: this TV refuses notification listeners. After the TV stops Aerial (Xiaomi does at standby)," >&2
-  echo "Aerial comes back through Android's sync service about 30-60 seconds later, not at once: after a" >&2
+  echo "Note: this TV refuses notification listeners. After the TV stops 映湾桌面 (Xiaomi does at standby)," >&2
+  echo "映湾桌面 comes back through Android's sync service about 30-60 seconds later, not at once: after a" >&2
   echo "short standby the TV's launcher can show for up to a minute. Keep auto-sync on. If Home ever stays" >&2
   echo "on the TV's launcher: TV=$TV $0 repair" >&2
 fi
-# TVs on Android's standard screensaver (TCL's carries a membership upsell) get Aerial's instead,
-# so it also starts while another app sits idle. Xiaomi uses its own; Aerial covers it from Home.
+# TVs on Android's standard screensaver (TCL's carries a membership upsell) get 映湾桌面's instead,
+# so it also starts while another app sits idle. Xiaomi uses its own; 映湾桌面 covers it from Home.
 if [ "$(adb shell settings get secure screensaver_enabled | tr -d '\r')" = 1 ]; then
   adb shell settings put secure screensaver_components "$PKG/$PKG.dream.AerialDream"
-  # Some firmwares (TCL) put their own back on every boot; Aerial restores it when it starts.
+  # Some firmwares (TCL) put their own back on every boot; 映湾桌面 restores it when it starts.
   adb shell am broadcast -a "$PKG.CONFIG" -n "$PKG/.guard.ConfigReceiver" --ez own_screensaver true >/dev/null
-  echo "Aerial's screensaver is now the TV's screensaver."
+  echo "映湾桌面's screensaver is now the TV's screensaver."
 fi
 # TCL's "open at power-on" (system boot_app_mode / boot_app_componentname, read by com.tcl.ttvs at
-# boot): with Aerial there it is the first screen after power-on, before TCL's launcher ever shows.
-# Without it the guard brings Aerial back over the launcher some 10 s later, and once on TCL MT5879
+# boot): with 映湾桌面 there it is the first screen after power-on, before TCL's launcher ever shows.
+# Without it the guard brings 映湾桌面 back over the launcher some 10 s later, and once on TCL MT5879
 # not at all (2026-11-03, the owner's TV, two reboots each way). Thunderbird He 6 2027 (T966D5) the
 # same (issue #1185). Only where the firmware has it: com.tcl.ttvs installed, or a value already
 # set. The old values are kept on the TV for restore.sh ("none" for an empty one).
@@ -410,23 +326,23 @@ if adb shell pm path com.tcl.ttvs 2>/dev/null | grep -q package: || { [ -n "$BOO
     adb shell settings put global aerial_boot_app_mode "$BOOT_MODE" >/dev/null
     [ "$BOOT_MODE" = none ] && adb shell settings put system boot_app_mode boot_launcher >/dev/null
     adb shell settings put system boot_app_componentname "$PKG/.MainActivity" >/dev/null
-    echo "TCL: the TV now opens Aerial at power-on."
+    echo "TCL: the TV now opens 映湾桌面 at power-on."
   fi
 fi
 if [ "${KEEP_ADB:-0}" = 1 ]; then
   adb shell am broadcast -a "$PKG.CONFIG" -n "$PKG/.guard.ConfigReceiver" --ez keep_adb true >/dev/null
-  echo "Aerial will switch ADB debugging back on whenever the TV turns it off."
+  echo "映湾桌面 will switch ADB debugging back on whenever the TV turns it off."
 fi
 
 if ! adb shell am start -W -n "$PKG/.MainActivity" | grep -q "Status: ok"; then
-  echo "Aerial did not start; Home was left untouched." >&2
+  echo "映湾桌面 did not start; Home was left untouched." >&2
   exit 1
 fi
 
 # Compose runs much smoother ahead-of-time compiled on TV chips: Home's tiles show in about half the
 # time. For TVs the dex metadata above did not reach (Android 8 and older, a debug build, a refused
-# install-multiple). After Aerial's first start, not before: some firmwares compile "speed" as "speed-profile"
-# (Xiaomi MiTV-MFTR0, Android 14), which needs the profile Aerial writes as it starts; compiled
+# install-multiple). After 映湾桌面's first start, not before: some firmwares compile "speed" as "speed-profile"
+# (Xiaomi MiTV-MFTR0, Android 14), which needs the profile 映湾桌面 writes as it starts; compiled
 # straight after the install it was left interpreted ("verify").
 sleep 5
 adb shell cmd package compile -m speed -f "$PKG" >/dev/null 2>&1 || true
@@ -438,12 +354,12 @@ resolve_home() {
     | tail -n 1 | tr -d '\r'
 }
 
-if [ "$FLAVOR" = standard ]; then
+if [ "$MODE" = standard ]; then
   # Hisense VIDAA (MT9653, Android 11, #40) starts the launcher named in this property by explicit
   # component, past the HOME role and unseen by Home Guard. Firmwares that have it set; and where
   # it is empty but 聚好看 (com.jamdeo.tv.vod) is the launcher: VIDAA_TV MT9603 (Android 11, #1679)
   # left it empty, opened 聚好看 by explicit component on Home all the same, has no key filter for
-  # the guard, and took the property (Home straight to Aerial, kept over a reboot). The old value
+  # the guard, and took the property (Home straight to 映湾桌面, kept over a reboot). The old value
   # is kept on the TV for restore.sh, "-" for empty.
   VT_HOME=$(adb shell getprop persist.vt.use_home_pkg | tr -d '\r')
   if [ -z "$VT_HOME" ] && adb shell pm path com.jamdeo.tv.vod 2>/dev/null | grep -q package:; then
@@ -452,20 +368,20 @@ if [ "$FLAVOR" = standard ]; then
   if [ -n "$VT_HOME" ] && [ "$VT_HOME" != "$PKG" ]; then
     adb shell settings put global aerial_vt_home_pkg "$VT_HOME"
     adb shell setprop persist.vt.use_home_pkg "$PKG"
-    echo "Hisense: Home now opens Aerial instead of ${VT_HOME/#-/com.jamdeo.tv.vod}."
+    echo "Hisense: Home now opens 映湾桌面 instead of ${VT_HOME/#-/com.jamdeo.tv.vod}."
   fi
   # VIDAA on Android 14 (MT9655, 07.02.70 firmwares) also opens the app named here at power-on and
   # on wake (TileTransition's AppSwitchManager.switchToAppForSTR). With only the property above,
   # 聚好看 took the front for minutes after a cold boot and the guard lost the race; with both, the
   # boot went straight to Aerial: three TVs, each set by hand (#1274, #1495, #1727). Android 11
-  # firmwares have it too: Vidda X75 Ultra (MT9653, 02.02.70) booted straight into Aerial with it
+  # firmwares have it too: Vidda X75 Ultra (MT9653, 02.02.70) booted straight into CastBay Launcher with it
   # set by hand (#1788). Only where it is empty and 聚好看 is there; restore.sh empties it again
   # ("-" kept on the TV).
   if [ "${SDK:-0}" -ge 30 ] 2>/dev/null && adb shell pm path com.jamdeo.tv.vod 2>/dev/null | grep -q package: &&
      [ -z "$(adb shell getprop persist.sys.boot.source_pkg | tr -d '\r')" ]; then
     adb shell settings put global aerial_boot_source_pkg -
     adb shell setprop persist.sys.boot.source_pkg "$PKG"
-    echo "Hisense: power-on opens Aerial (persist.sys.boot.source_pkg)."
+    echo "Hisense: power-on opens 映湾桌面 (persist.sys.boot.source_pkg)."
   fi
   # Not on Xiaomi (PatchWall, com.mitv.tvhome installed): most firmwares ignore it, but one Android 9
   # set took it, PatchWall then ran as an ordinary app outside the home stack, and Xiaomi's short
@@ -478,13 +394,13 @@ if [ "$FLAVOR" = standard ]; then
   HOME_NOW=$(resolve_home)
   case "$HOME_NOW" in
     "$PKG"/*)
-      echo "Aerial is the home screen ($HOME_NOW)."
+      echo "映湾桌面 is the home screen ($HOME_NOW)."
       exit 0 ;;
   esac
-  echo "The firmware still sends Home to $HOME_NOW; turning on Aerial Home Guard."
+  echo "The firmware still sends Home to $HOME_NOW; turning on 映湾桌面 Home Guard."
 fi
 
-# Aerial switches the guard on itself when it starts (it has WRITE_SECURE_SETTINGS by now). Do it
+# 映湾桌面 switches the guard on itself when it starts (it has WRITE_SECURE_SETTINGS by now). Do it
 # here as well, appending to the list so no other service is dropped.
 CURRENT=$(adb shell settings get secure enabled_accessibility_services | tr -d '\r')
 case "$CURRENT" in
@@ -498,14 +414,14 @@ if wait_guard 6; then
   echo "Home Guard is running. Press Home on the remote."
   exit 0
 fi
-echo "Home Guard is enabled but Android has not started it; restarting Aerial."
-restart_aerial
+echo "Home Guard is enabled but Android has not started it; restarting 映湾桌面."
+restart_yingwan
 if wait_guard 8; then
   echo "Home Guard is running. Press Home on the remote."
   exit 0
 fi
 echo "Home Guard is enabled but Android has not started it." >&2
-echo "Some TCL / Hisense firmwares block sideloaded accessibility services: allow Aerial under the" >&2
+echo "Some TCL / Hisense firmwares block sideloaded accessibility services: allow 映湾桌面 under the" >&2
 echo "TV's security app (自启动 / 无障碍 / 权限管理), then run this script again." >&2
 exit 1
 

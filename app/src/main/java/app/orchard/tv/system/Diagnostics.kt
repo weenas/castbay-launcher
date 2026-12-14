@@ -75,7 +75,7 @@ object Diagnostics {
         appendLine("### Aerial diagnostics")
         appendLine()
         appendLine("```")
-        appendLine("Aerial      ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) ${BuildConfig.FLAVOR}, package ${context.packageName}, installer ${installer(context) ?: "-"}")
+        appendLine("Aerial      ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}), package ${context.packageName}, installer ${installer(context) ?: "-"}")
         appendLine("Device      ${Build.MANUFACTURER} / ${Build.BRAND} / ${Build.MODEL} (device ${Build.DEVICE}, product ${Build.PRODUCT}, hardware ${Build.HARDWARE}, board ${Build.BOARD})")
         appendLine("Android     ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})" + if (Build.VERSION.SDK_INT >= 23) ", patch ${Build.VERSION.SECURITY_PATCH}" else "")
         appendLine("Build       ${Build.DISPLAY}")
@@ -86,6 +86,14 @@ object Diagnostics {
         appendLine("Memory      ${memory(context)}")
         appendLine("Output      ${OutputDevice.describe(context)}")
         appendLine("Network     ${SystemProbe.network(context).kind}")
+        appendLine("```")
+
+        appendLine()
+        appendLine("**Apple Remote**")
+        appendLine("```")
+        val appleRemoteLines = DiagLog.recent(600).filter { it.contains("AppleRemote ") }.takeLast(100)
+        if (appleRemoteLines.isEmpty()) appendLine("No Apple Remote events captured in this process.")
+        else appleRemoteLines.forEach { appendLine(mask(it)) }
         appendLine("```")
 
         appendLine()
@@ -195,7 +203,7 @@ object Diagnostics {
         appendLine("<details><summary>Log</summary>")
         appendLine()
         appendLine("```")
-        DiagLog.recent(150).forEach { appendLine(mask(it)) }
+        DiagLog.recent(600).filterNot { it.contains("AppleRemote ") }.takeLast(150).forEach { appendLine(mask(it)) }
         appendLine("--- logcat")
         logcat().forEach { appendLine(mask(it)) }
         appendLine("```")

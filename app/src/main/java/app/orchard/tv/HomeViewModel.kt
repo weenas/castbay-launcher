@@ -74,7 +74,7 @@ sealed interface Overlay {
 
 enum class CcPage { Main, Inputs, InputSettings, Update, Setup }
 
-enum class ControlCenterFocus { Default, Personalize }
+enum class ControlCenterFocus { Default, Personalize, Network, Bluetooth, Settings }
 
 enum class WallpaperFocus { Default, HiddenApps }
 
@@ -137,9 +137,6 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
      * the level it is to end on. Written off the main thread, in order.
      */
     private val brightnessSteps = Channel<Int>(Channel.CONFLATED)
-
-    /** Pending non-XGIMI brightness step directions (+1 / -1), executed off the main thread. */
-    private val panelBrightnessSteps = Channel<Int>(Channel.UNLIMITED)
 
     /** XGIMI's light engine steps its own levels; every other TV steps the panel in percent. */
     private val xgimiBrightness by lazy { SystemProbe.hasXgimiBrightness }
@@ -209,14 +206,6 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         // and doing the HAL call on the key's own thread left the row lagging behind the picture.
         viewModelScope.launch(Dispatchers.Default) {
             for (level in brightnessSteps) SystemProbe.setXgimiBrightnessLevel(level)
-        }
-        viewModelScope.launch(Dispatchers.Default) {
-            for (dir in panelBrightnessSteps) {
-                val updated = Brightness.adjust(context, dir)
-                withContext(Dispatchers.Main) {
-                    if (updated != null) brightness = updated
-                }
-            }
         }
         // A tile picture set or removed from the phone page.
         CustomIcons.onChange(customIconsChanged)
@@ -683,8 +672,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             brightnessSteps.trySend(Math.round(next * SystemProbe.xgimiBrightnessMax))
             return
         }
-        brightnessActedAt = SystemClock.elapsedRealtime()
-        panelBrightnessSteps.trySend(direction)
+        brightness = Brightness.adjust(context, direction)
     }
 
     fun toggleMute() {

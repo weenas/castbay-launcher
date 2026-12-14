@@ -1,0 +1,112 @@
+{
+  "releases": [
+    {
+      "v": "1.0.7",
+      "date": "2026-12-12",
+      "zh": [
+        "修复屏保请求后短时间内再次按键导致屏保重复启动的问题。",
+        "扩大关键帧提取的软解码器兼容范围，并改善部分电视上的音量调节兼容性。",
+        "改善 Android 5 和 6 上 Apple 航拍壁纸的 HTTPS 播放兼容性。"
+      ],
+      "en": [
+        "Fixed the screensaver restarting unexpectedly after a key press shortly after it was requested.",
+        "Expanded software decoder compatibility for key-frame extraction and improved volume adjustment on some TVs.",
+        "Improved HTTPS playback compatibility for Apple aerial wallpapers on Android 5 and 6."
+      ]
+    },
+    {
+      "v": "1.0.6",
+      "date": "2026-12-06",
+      "zh": [
+        "适配更多电视型号，改进输入源、亮度和系统守护兼容性。",
+        "改进开机后桌面恢复，以及网络和音量状态刷新。",
+        "优化儿童模式提醒和天气城市匹配。"
+      ],
+      "en": [
+        "Improved input, brightness, and system guard compatibility across more TV models.",
+        "Improved Home recovery after startup and refreshed network and volume status more reliably.",
+        "Improved Kids Mode reminders and weather city matching."
+      ]
+    },
+    {
+      "v": "1.0.5",
+      "date": "2026-12-01",
+      "zh": [
+        "手机控制新增 Apple 遥控，可配对 iPhone 并使用遥控器控制电视。升级后，已有配对可能需要重新配对一次；之后配对信息会在重启后保留。",
+        "增强 Apple 遥控的连接与配对诊断信息。",
+        "改进儿童模式计时、应用列表刷新、安装器返回和主页键守护，并更新多款电视的兼容性信息。"
+      ],
+      "en": [
+        "Added Apple Remote to Phone Control, allowing a paired iPhone to control the TV. Existing pairings may need to be set up once after upgrading; pairing is then retained across restarts.",
+        "Improved Apple Remote connection and pairing diagnostics.",
+        "Improved Kids Mode timing, app-list refresh, installer return behavior, and Home key guarding, with compatibility updates for more TV models."
+      ]
+    },
+    {
+      "v": "1.0.4",
+      "date": "2026-11-27",
+      "zh": [
+        "壁纸选择改为两行布局，并优化遥控器在两行间移动焦点的体验。",
+        "修复从主屏幕设置向上切换时，焦点未落到壁纸第二行的问题。",
+        "控制中心新增蓝牙设置快捷入口。",
+        "优化版本说明、官网更新和安装包下载体验。"
+      ],
+      "en": [
+        "Changed wallpaper selection to a two-row layout and improved remote focus navigation between rows.",
+        "Fixed focus not landing on the second wallpaper row when moving up from Home settings.",
+        "Added a Bluetooth settings shortcut to Control Center.",
+        "Improved release notes, website updates, and APK downloads."
+      ]
+    },
+    {
+      "v": "1.0.3",
+      "date": "2026-11-26",
+      "zh": [
+        "简化设置导航，并改进从个性化页面返回时的遥控器焦点恢复。",
+        "更新桌面品牌图标，并优化应用更新和安装包下载流程。"
+      ],
+      "en": [
+        "Simplified settings navigation and improved remote focus when returning from personalization.",
+        "Refreshed the launcher branding and improved app updates and APK downloads."
+      ]
+    },
+    {
+      "v": "1.0.2",
+      "date": "2026-11-25",
+      "zh": [
+        "关于页面新增开源组件许可证信息。",
+        "加入匿名安装与版本统计，帮助了解版本分布和兼容情况；不收集账号、邮箱、GPS 或本地网络标识。"
+      ],
+      "en": [
+        "Added open-source license information to About.",
+        "Added anonymous installation and version reporting to help understand version distribution and compatibility. It does not collect accounts, email addresses, GPS, or local network identifiers."
+      ]
+    },
+    {
+      "v": "1.0.1",
+      "date": "2026-11-25",
+      "zh": [
+        "修复关闭弹窗或个性化页面后遥控器焦点丢失的问题。",
+        "统一电视安装包名称，并改进应用内更新下载流程。"
+      ],
+      "en": [
+        "Fixed remote focus being lost after closing dialogs or personalization screens.",
+        "Standardized TV APK names and improved in-app update downloads."
+      ]
+    },
+    {
+      "v": "1.0.0",
+      "date": "2026-11-24",
+      "zh": [
+        "映湾桌面首个正式版本，完成应用名称、图标和电视横幅的品牌更新。",
+        "控制中心新增正在播放卡片，可查看封面和曲目信息，并用遥控器播放、暂停和切歌。",
+        "安装、更新和版本发布流程切换到映湾桌面渠道。"
+      ],
+      "en": [
+        "First official release of CastBay Launcher, with updated app name, icon, and TV banner.",
+        "Added a Now Playing card to Control Center with cover art, track details, and remote controls for playback and track changes.",
+        "Moved installation, updates, and release delivery to the CastBay Launcher channel."
+      ]
+    }
+  ]
+}

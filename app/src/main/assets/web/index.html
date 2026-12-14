@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<title>Aerial</title>
+<title>CastBay Launcher</title>
 <style>
   :root {
     --bg: #f2f2f7; --card: #ffffff; --label: #000; --secondary: rgba(60,60,67,.6); --tertiary: rgba(60,60,67,.3);
@@ -342,10 +342,6 @@
     <button class="item" role="radio" data-mode="sleep" hidden><span class="txt"><span data-i18n="ss_sleep"></span><span class="sub" data-i18n="hint_sleep"></span></span><svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   </div>
   <p class="foot" id="ssFoot"></p>
-  <div class="list" id="ssTimeBox" style="margin-top:10px">
-    <label class="item"><span class="txt"><span data-i18n="sw_saver_time"></span><span class="sub" data-i18n="sw_saver_time_sub"></span></span><input class="switch" type="checkbox" id="swSaverTime" data-setting="screensaverClock"></label>
-    <label class="item"><span class="txt"><span data-i18n="sw_saver_place"></span><span class="sub" data-i18n="sw_saver_place_sub"></span></span><input class="switch" type="checkbox" id="swSaverPlace" data-setting="screensaverCaption"></label>
-  </div>
   <div id="videos">
     <h2 data-i18n="videos_h"></h2>
     <div class="list" id="videoList"></div>
@@ -361,12 +357,6 @@
 
 <!-- More -->
 <section data-tab="more" hidden>
-  <h2 data-i18n="focus"></h2>
-  <div class="list" id="focus" role="radiogroup" data-i18n-aria-label="focus">
-    <button class="item" role="radio" data-style="high_contrast"><span class="txt"><span data-i18n="focus_high"></span><span class="sub" data-i18n="focus_hint_high"></span></span><svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-    <button class="item" role="radio" data-style="standard"><span class="txt"><span data-i18n="focus_standard"></span><span class="sub" data-i18n="focus_hint_standard"></span></span><svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-  </div>
-
   <h2 data-i18n="weather"></h2>
   <div class="list">
     <label class="item"><span class="txt" data-i18n="sw_weather"></span><input class="switch" type="checkbox" id="swWeather" data-setting="showWeather"></label>
@@ -394,7 +384,6 @@
   <pre class="diag" id="diag" hidden></pre>
   <div class="row" id="diagActions" hidden>
     <button class="btn" id="diagCopy" data-i18n="diag_copy"></button>
-    <a class="btn plain" id="diagGithub" href="https://github.com/pengchujin/aerial-tv/issues/new?template=device.yml" target="_blank" rel="noopener" data-i18n="diag_github"></a>
   </div>
   <p class="foot" data-i18n="feedback_hint"></p>
 </section>
@@ -424,7 +413,7 @@ let state = null, stateJson = '';
 
 // The language: ?lang=ru in the address, else the one picked under More (kept on the phone), else the
 // first of the phone's preferred languages that has a table, else English. Keys are in KEYS, one array of texts per language.
-const KEYS = ["screensaver", "screensaver_short", "ss_aerial", "ss_photos", "ss_clock", "focus", "focus_high", "focus_standard", "weather", "city_ph", "set", "upload_label", "feedback_h", "feedback_hint", "diag_show", "diag_copy", "diag_github", "hint_aerial", "hint_photos", "hint_clock", "g_live", "g_live_sub", "g_daily", "g_daily_sub", "g_photo", "g_builtin", "g_auto", "toast_wallpaper", "aria_delete", "confirm_delete", "wx_clear", "wx_partlycloudy", "wx_cloudy", "wx_fog", "wx_rain", "wx_snow", "wx_thunder", "wx_chosen", "wx_auto_btn", "toast_auto", "wx_guessed", "wx_none", "tag_source", "aria_rename", "toast_renamed", "toast_name_reset", "toast_rename_fail", "aria_reset_icon", "toast_icon_reset", "focus_hint_standard", "focus_hint_high", "daily_title", "daily_caption", "rotate_title", "rotate_caption", "empty_photos", "add_second", "toast_tv_updated", "sending_n", "toast_added", "toast_no_photos", "toast_send_fail", "toast_city_set", "toast_city_nf", "toast_set_fail", "toast_sending_icon", "toast_icon_set", "toast_icon_bad", "diag_collecting", "toast_diag_fail", "toast_copied", "toast_copy_manual", "language", "hint_follows", "ss_videos", "hint_videos", "videos_h", "videos_upload", "videos_hint", "videos_empty", "confirm_video_delete", "toast_videos_added", "toast_video_bad", "sending_video", "hint_system", "tab_home", "tab_more", "current_wp", "cancel", "save", "name_ph", "rename_hint", "change_icon", "this_tv", "folder_count", "folder_ph", "inputs_h", "inputs_hint", "rename_hint_app", "was_named", "arrange_hint", "arrange_unready", "hidden_h", "hidden_none", "hidden_locked", "show_app", "hide_app", "to_folder", "new_folder", "out_of_folder", "ungroup", "ungroup_confirm", "folder_hint", "toast_hidden", "toast_shown", "toast_in_folder", "toast_out_folder", "toast_ungrouped", "tab_looks", "looks_title", "show_on_home", "source_device", "source_plain", "source_device_hint", "tv_model", "sw_always", "sw_always_sub", "sw_weather", "sw_saver_time", "sw_saver_time_sub", "sw_saver_place", "sw_saver_place_sub", "g_source_sub", "icon_h", "icon_library", "icon_own", "icon_custom", "toast_icon_picked", "drop_hint", "drop_sub", "drop_none", "toast_diag_paste", "kids_h", "elders_h", "kids_used", "kids_left", "kids_nolimit", "kids_allowed", "kids_lock_day", "kids_lock_late", "kids_lock_break", "kids_pin_ph", "kids_unlock", "kids_wrong", "kids_need_pin", "kids_locked_foot", "kids_add", "kids_day", "kids_leave_k", "kids_leave_e", "kids_paused", "kids_resume", "kids_min", "kids_hm", "kids_erase", "kids_hr", "kids_both", "kids_off_line", "kids_settings", "kids_no_pin", "kids_pin_foot", "ks_meta", "ks_on", "ks_on_sub", "ks_block", "ks_block_sub", "ks_block_noguard", "ks_time_h", "ks_weekday", "ks_weekend", "ks_minutes", "ks_nolimit", "ks_window", "ks_from", "ks_to", "ks_break", "ks_break_every", "ks_break_len", "ks_time_foot", "ks_apps", "ks_apps_sub", "ks_input", "ks_save", "ks_saved", "ks_invalid", "ks_for", "wx_temp", "ss_sleep", "hint_sleep", "power_off", "power_off_confirm", "power_off_done", "power_off_fail", "icon_more", "icon_more_hint", "icon_more_fail", "icon_search_ph", "icon_search_none", "toast_pinned", "toast_unpinned"];
+const KEYS = ["screensaver", "screensaver_short", "ss_aerial", "ss_photos", "ss_clock", "focus", "focus_high", "focus_standard", "weather", "city_ph", "set", "upload_label", "feedback_h", "feedback_hint", "diag_show", "diag_copy", "hint_aerial", "hint_photos", "hint_clock", "g_live", "g_live_sub", "g_daily", "g_daily_sub", "g_photo", "g_builtin", "g_auto", "toast_wallpaper", "aria_delete", "confirm_delete", "wx_clear", "wx_partlycloudy", "wx_cloudy", "wx_fog", "wx_rain", "wx_snow", "wx_thunder", "wx_chosen", "wx_auto_btn", "toast_auto", "wx_guessed", "wx_none", "tag_source", "aria_rename", "toast_renamed", "toast_name_reset", "toast_rename_fail", "aria_reset_icon", "toast_icon_reset", "focus_hint_standard", "focus_hint_high", "daily_title", "daily_caption", "rotate_title", "rotate_caption", "empty_photos", "add_second", "toast_tv_updated", "sending_n", "toast_added", "toast_no_photos", "toast_send_fail", "toast_city_set", "toast_city_nf", "toast_set_fail", "toast_sending_icon", "toast_icon_set", "toast_icon_bad", "diag_collecting", "toast_diag_fail", "toast_copied", "toast_copy_manual", "language", "hint_follows", "ss_videos", "hint_videos", "videos_h", "videos_upload", "videos_hint", "videos_empty", "confirm_video_delete", "toast_videos_added", "toast_video_bad", "sending_video", "hint_system", "tab_home", "tab_more", "current_wp", "cancel", "save", "name_ph", "rename_hint", "change_icon", "this_tv", "folder_count", "folder_ph", "inputs_h", "inputs_hint", "rename_hint_app", "was_named", "arrange_hint", "arrange_unready", "hidden_h", "hidden_none", "hidden_locked", "show_app", "hide_app", "to_folder", "new_folder", "out_of_folder", "ungroup", "ungroup_confirm", "folder_hint", "toast_hidden", "toast_shown", "toast_in_folder", "toast_out_folder", "toast_ungrouped", "tab_looks", "looks_title", "show_on_home", "source_device", "source_plain", "source_device_hint", "tv_model", "sw_always", "sw_always_sub", "sw_weather", "sw_saver_time", "sw_saver_time_sub", "sw_saver_place", "sw_saver_place_sub", "g_source_sub", "icon_h", "icon_library", "icon_own", "icon_custom", "toast_icon_picked", "drop_hint", "drop_sub", "drop_none", "toast_diag_paste", "kids_h", "elders_h", "kids_used", "kids_left", "kids_nolimit", "kids_allowed", "kids_lock_day", "kids_lock_late", "kids_lock_break", "kids_pin_ph", "kids_unlock", "kids_wrong", "kids_need_pin", "kids_locked_foot", "kids_add", "kids_day", "kids_leave_k", "kids_leave_e", "kids_paused", "kids_resume", "kids_min", "kids_hm", "kids_erase", "kids_hr", "kids_both", "kids_off_line", "kids_settings", "kids_no_pin", "kids_pin_foot", "ks_meta", "ks_on", "ks_on_sub", "ks_block", "ks_block_sub", "ks_block_noguard", "ks_time_h", "ks_weekday", "ks_weekend", "ks_minutes", "ks_nolimit", "ks_window", "ks_from", "ks_to", "ks_break", "ks_break_every", "ks_break_len", "ks_time_foot", "ks_apps", "ks_apps_sub", "ks_input", "ks_save", "ks_saved", "ks_invalid", "ks_for", "wx_temp", "ss_sleep", "hint_sleep", "power_off", "power_off_confirm", "power_off_done", "power_off_fail", "icon_more", "icon_more_hint", "icon_more_fail", "icon_search_ph", "icon_search_none", "page_title"];
 const TEXTS = {
  "zh": [
   "屏幕保护程序",
@@ -440,10 +429,9 @@ const TEXTS = {
   "设置",
   "添加照片",
   "反馈问题",
-  "这台电视上 Aerial 有问题，或者想让 Aerial 适配它：复制诊断信息，贴进 GitHub 的「机型适配」反馈里。里面是机型、系统版本、桌面接管状态、信号源和 Aerial 的日志，不含账号、Wi-Fi 名称、IP 地址和照片。",
+  "需要协助排查时，可以复制诊断信息并发送给支持人员。里面是机型、系统版本、桌面接管状态、信号源和 映湾桌面 的日志，不含账号、Wi-Fi 名称、IP 地址和照片。",
   "显示诊断信息",
   "复制",
-  "去 GitHub 反馈",
   "播放 Apple TV 航拍影片，画面会标出所在的地点。",
   "轮播每日精选和你的照片。",
   "大号时钟，配合当前壁纸。",
@@ -511,7 +499,7 @@ const TEXTS = {
   "视频：添加 {n} 段，失败 {failed} 段",
   "无法保存，请检查视频格式和电视剩余空间",
   "正在发送 {n} / {total}…",
-  "在电视的个性化里选了「系统内置」：用电视自带的屏保。在这里选一种就改回 Aerial 的屏保。",
+  "在电视的个性化里选了「系统内置」：用电视自带的屏保。在这里选一种就改回 映湾桌面 的屏保。",
   "主屏幕",
   "更多",
   "当前壁纸",
@@ -568,7 +556,7 @@ const TEXTS = {
   "松开即可发送到电视",
   "照片用作壁纸，视频加入屏保",
   "只能发送照片和视频（MP4、MOV）",
-  "诊断信息已复制。在 GitHub 打开的页面里，把它粘贴到「诊断信息」一栏。",
+  "诊断信息已复制，可以粘贴到反馈中。",
   "儿童模式",
   "长辈模式",
   "今天看了 {used}",
@@ -635,8 +623,7 @@ const TEXTS = {
   "图标库没加载出来：电视或手机连不上 Aerial 官网。",
   "搜索 App 名称或包名",
   "没有找到。换个叫法试试，或者输入包名。",
-  "已显示在主屏幕",
-  "已从主屏幕移除"
+  "映湾桌面",
  ],
  "en": [
   "Screensaver",
@@ -652,10 +639,9 @@ const TEXTS = {
   "Set",
   "Add Photos",
   "Report a Problem",
-  "Something is wrong with Aerial on this TV, or you want Aerial to support it: copy the diagnostics and paste them into a GitHub “Device” issue. They hold the model, the system version, the Home takeover status, the inputs and Aerial’s log, and no accounts, Wi-Fi names, IP addresses or photos.",
+  "For help troubleshooting, copy the diagnostics and share them with support. They include the model, system version, Home takeover status, inputs and CastBay Launcher log, but no accounts, Wi-Fi names, IP addresses or photos.",
   "Show Diagnostics",
   "Copy",
-  "Report on GitHub",
   "Plays Apple TV’s aerial films, with the place named on screen.",
   "Cycles through the daily photos and yours.",
   "A big clock over the current wallpaper.",
@@ -723,7 +709,7 @@ const TEXTS = {
   "Videos: {n} added, {failed} failed",
   "Could not save; check the format and free space on the TV",
   "Sending {n} / {total}…",
-  "“System” is chosen on the TV: the TV's own screensaver. Choose one here to use Aerial's again.",
+  "“System” is chosen on the TV: the TV's own screensaver. Choose one here to use CastBay Launcher's again.",
   "Home Screen",
   "More",
   "Current Wallpaper",
@@ -780,7 +766,7 @@ const TEXTS = {
   "Drop to send to the TV",
   "Photos become wallpapers, videos join the screensaver",
   "Only photos and videos (MP4, MOV) can be sent",
-  "Diagnostics copied. On the GitHub page that opens, paste them into Diagnostics.",
+  "Diagnostics copied. You can paste them into your feedback message.",
   "Kids Mode",
   "Elders Mode",
   "{used} of TV today",
@@ -847,8 +833,7 @@ const TEXTS = {
   "The icon library did not load: the TV or the phone cannot reach Aerial's website.",
   "Search an app name or package",
   "Nothing found. Try another name for it, or its package name.",
-  "Shown on Home",
-  "Removed from Home"
+  "CastBay Launcher",
  ],
  "ru": [
   "Заставка",
@@ -864,10 +849,9 @@ const TEXTS = {
   "Задать",
   "Добавить фото",
   "Сообщить о проблеме",
-  "С Aerial на этом телевизоре что-то не так, или вы хотите, чтобы Aerial его поддерживал: скопируйте диагностику и вставьте её в обращение GitHub о моделях. В ней модель, версия системы, статус перехвата главного экрана, источники и журнал Aerial, без учётных записей, названий Wi-Fi, IP-адресов и фото.",
+  "Чтобы получить помощь с диагностикой, скопируйте данные и отправьте их службе поддержки. В них есть модель, версия системы, состояние главного экрана, источники и журнал CastBay Launcher, но нет аккаунтов, названий Wi-Fi, IP-адресов и фотографий.",
   "Показать диагностику",
   "Копировать",
-  "Сообщить на GitHub",
   "Воспроизводит аэросъёмку Apple TV, на экране указано место.",
   "Сменяются фото дня и ваши фото.",
   "Большие часы поверх текущих обоев.",
@@ -935,7 +919,7 @@ const TEXTS = {
   "Видео: добавлено {n}, не удалось {failed}",
   "Не удалось сохранить; проверьте формат и свободное место на ТВ",
   "Отправка {n} / {total}…",
-  "На телевизоре выбрана «Системная»: заставка самого телевизора. Выберите здесь, чтобы вернуть заставку Aerial.",
+  "На телевизоре выбрана «Системная»: заставка самого телевизора. Выберите здесь, чтобы вернуть заставку CastBay Launcher.",
   "Главный экран",
   "Ещё",
   "Текущие обои",
@@ -992,7 +976,7 @@ const TEXTS = {
   "Отпустите, чтобы отправить на телевизор",
   "Фото станут обоями, видео — заставкой",
   "Можно отправлять только фото и видео (MP4, MOV)",
-  "Диагностика скопирована. На открывшейся странице GitHub вставьте её в поле «Диагностика».",
+  "Диагностика скопирована. Вы можете вставить её в сообщение службе поддержки.",
   "Детский режим",
   "Режим для пожилых",
   "Сегодня {used} телевизора",
@@ -1059,8 +1043,7 @@ const TEXTS = {
   "Библиотека значков не загрузилась: телевизор или телефон не может связаться с сайтом Aerial.",
   "Найти по названию или пакету",
   "Ничего не найдено. Попробуйте другое название или имя пакета.",
-  "Показано на главном экране",
-  "Убрано с главного экрана"
+  "CastBay Launcher",
  ],
  "uk": [
   "Заставка",
@@ -1076,10 +1059,9 @@ const TEXTS = {
   "Задати",
   "Додати фото",
   "Повідомити про проблему",
-  "З Aerial на цьому телевізорі щось не так, або ви хочете, щоб Aerial його підтримував: скопіюйте діагностику й вставте її в звернення GitHub про моделі. У ній модель, версія системи, статус перехоплення головного екрана, джерела та журнал Aerial, без облікових записів, назв Wi-Fi, IP-адрес і фото.",
+  "Щоб отримати допомогу з діагностикою, скопіюйте дані й надішліть їх до служби підтримки. У них є модель, версія системи, стан головного екрана, джерела та журнал CastBay Launcher, але немає облікових записів, назв Wi-Fi, IP-адрес і фотографій.",
   "Показати діагностику",
   "Копіювати",
-  "Повідомити на GitHub",
   "Відтворює аерозйомку Apple TV, на екрані вказано місце.",
   "Змінюються фото дня та ваші фото.",
   "Великий годинник поверх поточних шпалер.",
@@ -1147,7 +1129,7 @@ const TEXTS = {
   "Відео: додано {n}, не вдалося {failed}",
   "Не вдалося зберегти; перевірте формат і вільне місце на ТБ",
   "Надсилання {n} / {total}…",
-  "На телевізорі вибрано «Системна»: заставка самого телевізора. Виберіть тут, щоб повернути заставку Aerial.",
+  "На телевізорі вибрано «Системна»: заставка самого телевізора. Виберіть тут, щоб повернути заставку CastBay Launcher.",
   "Головний екран",
   "Ще",
   "Поточні шпалери",
@@ -1204,7 +1186,7 @@ const TEXTS = {
   "Відпустіть, щоб надіслати на телевізор",
   "Фото стануть шпалерами, відео — заставкою",
   "Можна надсилати лише фото й відео (MP4, MOV)",
-  "Діагностику скопійовано. На сторінці GitHub, що відкриється, вставте її в поле «Діагностика».",
+  "Діагностику скопійовано. Її можна вставити у повідомлення службі підтримки.",
   "Дитячий режим",
   "Режим для літніх",
   "Сьогодні {used} телевізора",
@@ -1271,8 +1253,7 @@ const TEXTS = {
   "Бібліотека значків не завантажилася: телевізор або телефон не може з'єднатися із сайтом Aerial.",
   "Знайти за назвою або пакетом",
   "Нічого не знайдено. Спробуйте іншу назву або назву пакета.",
-  "Показано на головному екрані",
-  "Прибрано з головного екрана"
+  "CastBay Launcher",
  ],
  "kk": [
   "Экран қорғаушы",
@@ -1288,10 +1269,9 @@ const TEXTS = {
   "Орнату",
   "Фото қосу",
   "Мәселе туралы хабарлау",
-  "Осы теледидардағы Aerial-де ақау бар немесе Aerial-дің оны қолдағанын қалайсыз: диагностиканы көшіріп, GitHub-тағы құрылғы туралы өтінішке қойыңыз. Онда модель, жүйе нұсқасы, басты экранды басып алу күйі, көздер және Aerial журналы бар, есептік жазбалар, Wi-Fi атаулары, IP мекенжайлар және фотолар жоқ.",
+  "Мәселені анықтауға көмек алу үшін диагностика деректерін көшіріп, қолдау қызметіне жіберіңіз. Онда модель, жүйе нұсқасы, басты экран күйі, көздер және CastBay Launcher журналы бар, бірақ тіркелгілер, Wi-Fi атаулары, IP мекенжайлары мен фотолар жоқ.",
   "Диагностиканы көрсету",
   "Көшіру",
-  "GitHub-та хабарлау",
   "Apple TV аэрожиынын ойнатады, экранда орын көрсетіледі.",
   "Күннің фотолары мен өз фотоларыңыз кезектеседі.",
   "Ағымдағы түсқағаз үстіндегі үлкен сағат.",
@@ -1359,7 +1339,7 @@ const TEXTS = {
   "Бейне: {n} қосылды, {failed} сәтсіз",
   "Сақтау мүмкін емес; пішімді және теледидардағы бос орынды тексеріңіз",
   "Жіберілуде {n} / {total}…",
-  "Теледидарда «Жүйелік» таңдалған: теледидардың өз экран сақтағышы. Aerial-дікіне қайту үшін осы жерден таңдаңыз.",
+  "Теледидарда «Жүйелік» таңдалған: теледидардың өз экран сақтағышы. CastBay Launcher-дікіне қайту үшін осы жерден таңдаңыз.",
   "Басты экран",
   "Тағы",
   "Ағымдағы түсқағаз",
@@ -1416,7 +1396,7 @@ const TEXTS = {
   "Теледидарға жіберу үшін босатыңыз",
   "Фотолар түсқағаз, бейнелер скринсейвер болады",
   "Тек фото мен бейне (MP4, MOV) жіберуге болады",
-  "Диагностика көшірілді. Ашылған GitHub бетінде оны «Диагностика» өрісіне қойыңыз.",
+  "Диагностика көшірілді. Оны қолдау қызметіне жіберетін хабарламаға қоюға болады.",
   "Балалар режимі",
   "Қарттар режимі",
   "Бүгін {used} теледидар",
@@ -1483,8 +1463,7 @@ const TEXTS = {
   "Белгішелер кітапханасы жүктелмеді: теледидар не телефон Aerial сайтына қосыла алмайды.",
   "Қолданба атауын не бумасын іздеу",
   "Ештеңе табылмады. Басқа атауын не бума атауын жазып көріңіз.",
-  "Басты экранда көрсетілді",
-  "Басты экраннан алынды"
+  "CastBay Launcher",
  ]
 };
 const LANGS = Object.keys(TEXTS);
@@ -1516,6 +1495,7 @@ function initLangSwitch() {
 }
 function applyI18n() {
   document.documentElement.lang = LANG;
+  document.title = t('page_title');
   document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
   document.querySelectorAll('[data-i18n-aria-label]').forEach(e => e.setAttribute('aria-label', t(e.dataset.i18nAriaLabel)));
   document.querySelectorAll('[data-i18n-placeholder]').forEach(e => e.setAttribute('placeholder', t(e.dataset.i18nPlaceholder)));
@@ -1759,10 +1739,6 @@ function renderScreensaver() {
   $('#powerBox').hidden = !state.canSleep;
   $('#ssFoot').textContent = state.screensaverFollows ? t('hint_follows') : state.screensaver === 'system' ? hints.system : '';
   $('#ssFoot').hidden = !$('#ssFoot').textContent;
-  // The time only over the aerial and photo screensavers; the clock one is its clock.
-  $('#ssTimeBox').hidden = state.screensaver !== 'aerial' && state.screensaver !== 'photos';
-  $('#swSaverTime').checked = !!state.screensaverClock;
-  $('#swSaverPlace').checked = state.screensaverCaption !== false;
   const list = $('#videoList'); list.replaceChildren();
   const videos = state.videos || [];
   if (!videos.length) { const row = el('div', 'item'); row.appendChild(el('span', 'txt', t('videos_empty'))).style.color = 'var(--secondary)'; list.appendChild(row); }
@@ -1828,11 +1804,10 @@ window.addEventListener('drop', e => {
   if (videos.length) sendVideos(videos);
 });
 
-/* More tab: focus style and weather. */
+/* More tab: weather. */
 const weatherNames = { clear: t('wx_clear'), partlycloudy: t('wx_partlycloudy'), cloudy: t('wx_cloudy'), fog: t('wx_fog'), rain: t('wx_rain'), snow: t('wx_snow'), thunder: t('wx_thunder') };
 function renderMore() {
   $('#swWeather').checked = state.showWeather !== false;
-  document.querySelectorAll('#focus [data-style]').forEach(b => b.setAttribute('aria-checked', b.dataset.style === state.focusStyle ? 'true' : 'false'));
   const w = state.weather || {};
   $('#wxNow').textContent = w.celsius !== undefined ? `${t('wx_temp', { n: w.celsius })} ${weatherNames[w.kind] || ''}` : '—';
   $('#wxPlace').textContent = w.place || '';
@@ -1875,11 +1850,7 @@ async function setting(sw) {
   } catch (e) { sw.checked = !on; toast(t('toast_set_fail')); }
   sw.disabled = false;
 }
-['#swSaverTime', '#swSaverPlace', '#swWeather'].forEach(id => $(id).onchange = () => setting($(id)));
-document.querySelectorAll('#focus [data-style]').forEach(b => b.onclick = async () => {
-  if (b.dataset.style === state.focusStyle) return;
-  try { take(await api('api/focus', { style: b.dataset.style })); toast(t('toast_tv_updated')); } catch (e) { toast(t('toast_set_fail')); }
-});
+$('#swWeather').onchange = () => setting($('#swWeather'));
 $('#city').oninput = () => $('#cityBtn').disabled = !$('#city').value.trim();
 $('#cityForm').onsubmit = async e => {
   e.preventDefault();
@@ -1926,20 +1897,6 @@ $('#diagBtn').onclick = async () => {
 // copied from a field off screen: 16px so iOS does not zoom, and the scroll put back after, since
 // focusing it can still move the page.
 $('#diagCopy').onclick = () => toast(t(copyDiag() ? 'toast_copied' : 'toast_copy_manual'));
-// The issue form opens with what fits in its address filled in (GitHub fills form fields named in
-// the query): the model, the version and the TV's own input corrections. The diagnostics are too
-// long for an address, so they go to the clipboard for the owner to paste.
-$('#diagGithub').onclick = (e) => {
-  const text = $('#diag').textContent, q = new URLSearchParams({ template: 'device.yml' });
-  const model = (text.match(/^Device +(.+?) \(device /m) || [])[1]?.split(' / ').pop();
-  const version = (text.match(/^Aerial +(\S+) \(/m) || [])[1];
-  const profile = (text.match(/\*\*Device profile\*\* \(ThisTv\)\n```json\n(.+)\n```/) || [])[1];
-  if (model) { q.set('title', '[机型] ' + model); q.set('model', model); }
-  if (version) q.set('version', 'Aerial ' + version);
-  if (profile) q.set('profile', profile);
-  e.currentTarget.href = 'https://github.com/pengchujin/aerial-tv/issues/new?' + q;
-  toast(t(copyDiag() ? 'toast_diag_paste' : 'toast_copy_manual'));
-};
 function copyDiag() {
   const text = $('#diag').textContent, x = window.scrollX, y = window.scrollY;
   const tmp = document.createElement('textarea');
@@ -2031,7 +1988,7 @@ function buildFolderView(view, folder, apps) {
   input.oninput = sync; sync(); form.append(input, save); nl.appendChild(form);
   form.onsubmit = async e => {
     e.preventDefault(); const name = input.value.trim(); if (!name) return; input.blur();
-    try { const next = await api('api/folder/name', { id: folder.id, name }); take(next); toast(t(next.saved ? 'toast_renamed' : 'toast_rename_fail')); }
+    try { const next = await api('api/folder/name', { id: folder.id, name }); take(next); toast(t(next.saved ? 'toast_folder_renamed' : 'toast_rename_fail')); }
     catch (err) { toast(t('toast_rename_fail')); }
   };
 
@@ -2212,7 +2169,7 @@ async function libraryChooser(a) {
     b.appendChild(img);
     if (label) b.appendChild(el('span', '', label));
     b.onclick = async () => {
-      closeSheet(); toast(t('toast_sending_icon', { label: a.label }));
+      closeSheet(); toast(t('toast_sending_icon'));
       try {
         const next = await api('api/icon/pick', { app: a.key, pick: 'library', choice: pic.id, from: app.app === a.key ? '' : app.app });
         if (!next.saved) throw new Error('not saved');
@@ -2509,7 +2466,7 @@ function kidsSettings() {
     const weekend = field(tl, t('ks_weekend'), 'number', k.weekendMinutes || '', t('ks_minutes'));
     const wl = list(); wl.style.marginTop = '10px';
     const windowOn = sw(wl, t('ks_window'), '', k.endMinute > 0);
-    const from = field(wl, t('ks_from'), 'time', minClock(k.startMinute ?? 360).padStart(5, '0'));
+    const from = field(wl, t('ks_from'), 'time', minClock(k.startMinute || 360).padStart(5, '0'));
     const to = field(wl, t('ks_to'), 'time', minClock(k.endMinute || 21 * 60).padStart(5, '0'));
     const syncWindow = () => { from.closest('.item').hidden = to.closest('.item').hidden = !windowOn.checked; };
     windowOn.onchange = syncWindow; syncWindow();
@@ -2551,7 +2508,7 @@ function kidsSettings() {
         const next = await api('api/kids/config', {
           kind, enabled: on.checked ? '1' : '0', block: block.checked ? '1' : '0',
           weekday: mins(weekday), weekend: mins(weekend),
-          start: windowOn.checked ? ofTime(from) : String(k.startMinute ?? 360), end: windowOn.checked ? ofTime(to) : '0',
+          start: windowOn.checked ? ofTime(from) : String(k.startMinute || 360), end: windowOn.checked ? ofTime(to) : '0',
           breakEvery: breakOn.checked ? mins(every) : '0', breakMinutes: breakOn.checked ? mins(len) : String(k.breakMinutes || 5),
           allowed: picked.join('\n'),
         });
@@ -2563,9 +2520,7 @@ function kidsSettings() {
     body.appendChild(save);
   });
 }
-// Unlock with the field still empty puts the cursor in it: the field has no border, and a tap on
-// Unlock that did nothing read as a broken page (issue #1902).
-$('#kidsPinForm').onsubmit = e => { e.preventDefault(); const v = $('#kidsPin').value.trim(); if (v.length === 4) kidsUnlock(v); else $('#kidsPin').focus(); };
+$('#kidsPinForm').onsubmit = e => { e.preventDefault(); const v = $('#kidsPin').value.trim(); if (v.length === 4) kidsUnlock(v); };
 $('#kidsPin').oninput = e => { const v = e.target.value.trim(); if (v.length === 4) kidsUnlock(v); };
 
 function render() {

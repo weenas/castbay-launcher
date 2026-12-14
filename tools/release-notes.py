@@ -1,94 +1,94 @@
 #!/usr/bin/env python3
-"""Turn the latest GitHub releases into the notes the TV shows on its update page.
+"""Render curated release notes for GitHub Releases and the TV update client.
 
-    gh api 'repos/pengchujin/aerial-tv/releases?per_page=12' | tools/release-notes.py > site/download/notes.json
-
-Release notes are written two ways: a Chinese section and an English section, or each bullet in
-Chinese with its English line indented under it. A section's heading says its language; under a
-heading in both ("## 修复 / Fixes"), each line is sorted by the script it is written in. Either
-way it comes out as {"v": "1.77", "zh": [...], "en": [...]}, newest first. Only bullets are kept
-(the "how to update" paragraph is what the update page itself says), without Markdown, and
-without Lite's lines, which the full app has no use for.
+The source of truth is site/changelog-notes.json. GitHub-generated release bodies
+contain pull-request titles, author handles, and repository links, so they must
+never be used for customer-facing release notes.
 """
+import argparse
 import json
+from pathlib import Path
 import re
 import sys
 
-KEEP = 12  # an owner coming from this many releases back still sees every change
+KEEP = 12
 
 
-def is_chinese(line: str) -> bool:
-    # English lines name Chinese apps now and then ("小微畅聊 is listed"): count, don't test.
-    han = len(re.findall(r"[㐀-鿿]", line))
-    latin = len(re.findall(r"[A-Za-z]", line))
-    return han * 2 > latin
+def version_key(tag: str) -> str:
+    return tag.removeprefix("v")
 
 
-def plain(text: str) -> str:
-    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
-    text = text.replace("**", "").replace("`", "")
-    return re.sub(r"\s+", " ", text).strip()
+def load_curated():
+    path = Path(__file__).resolve().parents[1] / "site" / "changelog-notes.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    releases = {}
+    for release in data.get("releases", []):
+        version = version_key(str(release.get("v", "")))
+        if version:
+            releases[version] = release
+    return releases
 
 
-def heading_lang(line: str):
-    """"## 修复" or "## 中文" is a Chinese section, "## Fixes" an English one, "## 修复 / Fixes" both."""
-    han = bool(re.search(r"[\u3400-\u9fff]", line))
-    latin = bool(re.search(r"[A-Za-z]", line))
-    return None if han == latin else "zh" if han else "en"
+def github_body(version: str, curated: dict) -> str:
+    release = curated.get(version_key(version))
+    if not release or not release.get("zh"):
+        raise SystemExit(f"No curated Chinese release notes for {version}; refusing to publish generated notes")
+    lines = ["## 更新内容", ""]
+    lines.extend(f"- {item}" for item in release["zh"])
+    return "\n".join(lines) + "\n"
 
 
-def bullets(body: str):
-    """Each bullet as its section's language and its lines: the "- " line and the indented lines
-    that go on from it."""
-    item = None
-    section = None
-    for raw in body.splitlines():
-        if raw.startswith("#"):
-            if item:
-                yield section, item
-            item = None
-            section = heading_lang(raw)
-        elif re.match(r"^\s*[-*] ", raw):
-            if item:
-                yield section, item
-            item = [re.sub(r"^\s*[-*] ", "", raw)]
-        elif item is not None and raw.startswith((" ", "\t")) and raw.strip():
-            item.append(raw.strip())
-        else:
-            if item:
-                yield section, item
-            item = None
-    if item:
-        yield section, item
+def published_releases(raw):
+    if isinstance(raw, list) and raw and isinstance(raw[0], list):
+        raw = [release for page in raw for release in page]
+    return [
+        release for release in raw
+        if not release.get("draft") and not release.get("prerelease")
+        and re.fullmatch(r"v?[0-9]+(?:[.][0-9]+)+", release.get("tag_name", ""))
+    ]
 
 
-def notes(body: str):
-    out = {"zh": [], "en": []}
-    for section, lines in bullets(body):
-        # Consecutive lines in one language are one item (a wrapped bullet).
-        parts = []
-        for line in lines:
-            lang = section or ("zh" if is_chinese(line) else "en")
-            if parts and parts[-1][0] == lang:
-                parts[-1][1].append(line)
-            else:
-                parts.append((lang, [line]))
-        for lang, text in parts:
-            text = plain(" ".join(text))
-            if text and not text.startswith("Aerial Lite"):
-                out[lang].append(text)
-    return out
+def runtime_notes(raw, curated):
+    published = published_releases(raw)
+    if not published:
+        raise SystemExit("No published stable releases found")
+    latest = published[0]
+    latest_version = version_key(latest["tag_name"])
+    latest_note = curated.get(latest_version)
+    if not latest_note or not latest_note.get("zh"):
+        raise SystemExit(f"Latest published release {latest['tag_name']} has no curated Chinese notes")
+    results = []
+    for release in published[:KEEP]:
+        version = version_key(release["tag_name"])
+        note = curated.get(version)
+        if not note or not note.get("zh"):
+            continue
+        item = {"v": version, "zh": note["zh"], "en": note.get("en", [])}
+        published_at = release.get("published_at") or note.get("date") or ""
+        if published_at:
+            item["date"] = published_at[:10]
+        results.append(item)
+    return {"releases": results}
 
 
 def main():
-    releases = [r for r in json.load(sys.stdin) if not r.get("draft") and not r.get("prerelease")]
-    result = []
-    for r in releases[:KEEP]:
-        n = notes(r.get("body") or "")
-        if n["zh"] or n["en"]:
-            result.append({"v": r["tag_name"].lstrip("v"), **n})
-    json.dump({"releases": result}, sys.stdout, ensure_ascii=False, separators=(",", ":"))
-    sys.stdout.write("\n")
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--version", help="Render the curated body for a release tag")
+    mode.add_argument("--published", action="store_true", help="Convert GitHub releases JSON from stdin to runtime notes JSON")
+    parser.add_argument("--format", choices=["github"], help="Output format for --version")
+    args = parser.parse_args()
+    curated = load_curated()
+    if args.version:
+        if args.format != "github":
+            parser.error("--version requires --format github")
+        sys.stdout.write(github_body(args.version, curated))
+    else:
+        if args.format:
+            parser.error("--format is only valid with --version")
+        json.dump(runtime_notes(json.load(sys.stdin), curated), sys.stdout,
+                  ensure_ascii=False, separators=(",", ":"))
+        sys.stdout.write("\n")
 
 
 if __name__ == "__main__":

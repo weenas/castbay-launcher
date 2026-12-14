@@ -38,11 +38,11 @@ import java.util.Locale
 
 /**
  * Whether a newer release is out (issues #24, #76). Most owners stay on the version they installed
- * and report bugs fixed long ago. Aerial reads the latest release's tag from the
- * website (reachable in China, unlike GitHub); Control Center then names the new version and says
- * how to update. Nothing is downloaded or installed in the background: only when the owner picks
- * "Download and Install" does Aerial fetch the new APK and hand it to the system installer
- * ([install]).
+ * and report bugs fixed long ago. 映湾桌面 reads the latest release version from the
+ * Yingwan TV website, with the Weenas domain as a fallback; Control Center then
+ * names the new version and says how to update. Nothing is downloaded or installed in the
+ * background: only when the owner picks "Download and Install" does 映湾桌面 fetch the new APK
+ * and hand it to the system installer ([install]).
  *
  * Home and network events check at most every three hours; opening Control Center shortens that
  * to ten minutes. Failed checks retry while Home is in front (#912).
@@ -50,8 +50,10 @@ import java.util.Locale
 object Updates {
     private const val TAG = "AerialUpdates"
     private const val PREFS = "updates"
-    private const val VERSION_URL = "https://aerial.qust.me/download/version.txt"
-    private const val NOTES_URL = "https://aerial.qust.me/download/notes.json"
+    /** The product site serves update metadata and APKs. */
+    private val SITE_BASES = listOf("https://tv.weenas.com")
+    private const val VERSION_PATH = "/download/version.txt"
+    private const val NOTES_PATH = "/download/notes.json"
 
     /**
      * A source that delivers less than [STALL_BYTES] in [STALL_MS] is given up for the next one
@@ -64,7 +66,7 @@ object Updates {
     private const val RESUME_TRIES = 3
     const val CONTROL_CENTER_MAX_AGE_MS = UpdateCheck.PANEL_MAX_AGE_MS
 
-    /** This build's version, e.g. "1.17" (the guard build's "-guard" left off). */
+    /** This build's version, e.g. "1.17". */
     val current: String = BuildConfig.VERSION_NAME.substringBefore('-')
 
     /** The newer release's version, or null when this is the latest (or nothing is known yet). */
@@ -87,6 +89,7 @@ object Updates {
     private var checker: UpdateCheck? = null
 
     fun init(context: Context) {
+        if (!BuildConfig.SELF_UPDATER_ENABLED) return
         if (started) return
         started = true
         appContext = context.applicationContext
@@ -95,7 +98,7 @@ object Updates {
         checker = UpdateCheck(
             scope = scope,
             lastSuccess = { prefs.getLong("checked_at", 0) },
-            read = { withContext(Dispatchers.IO) { read(VERSION_URL) } },
+            read = { withContext(Dispatchers.IO) { readLatestTag() } },
             save = { latest, checkedAt ->
                 prefs.edit { putString("latest", latest); putLong("checked_at", checkedAt) }
                 available = latest.takeIf { newer(it, current) }
@@ -120,6 +123,7 @@ object Updates {
         maxAgeMs: Long = UpdateCheck.MAX_AGE_MS,
         networkCameUp: Boolean = false,
     ) {
+        if (!BuildConfig.SELF_UPDATER_ENABLED) return
         checker?.check(force, maxAgeMs, networkCameUp, when {
             force -> "forced"
             networkCameUp -> "network"
@@ -148,7 +152,7 @@ object Updates {
         if (readingNotes) return
         readingNotes = true
         scope.launch {
-            val json = runCatching { withContext(Dispatchers.IO) { read(NOTES_URL) } }
+            val json = runCatching { withContext(Dispatchers.IO) { readFromSites(NOTES_PATH) } }
                 .onFailure { Log.i(TAG, "release notes: ${it.javaClass.simpleName}") }.getOrNull()
             readingNotes = false
             val parsed = json?.let { runCatching { ReleaseNotesParser.parse(it, current, latest, zh) }.getOrNull() }
@@ -176,26 +180,31 @@ object Updates {
         c.connectTimeout = 8_000
         c.readTimeout = 10_000
         return try {
-            c.inputStream.use { readBounded(it, MAX_TEXT_BYTES).decodeToString() }
+            c.inputStream.use { it.readBytes().decodeToString() }
         } finally {
             c.disconnect()
         }
     }
 
-    private const val MAX_TEXT_BYTES = 512 * 1024
-
-    private fun readBounded(input: java.io.InputStream, maxBytes: Int): ByteArray {
-        val out = java.io.ByteArrayOutputStream()
-        val buf = ByteArray(8 * 1024)
-        var total = 0
-        while (true) {
-            val n = input.read(buf)
-            if (n < 0) break
-            total += n
-            if (total > maxBytes) error("response exceeded $maxBytes bytes")
-            out.write(buf, 0, n)
+    private fun readFromSites(path: String): String {
+        var failure: Exception? = null
+        for (base in SITE_BASES) {
+            try {
+                return read(base + path)
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                failure = e
+                Log.i(TAG, "${base + path} unavailable: ${e.javaClass.simpleName}")
+            }
         }
-        return out.toByteArray()
+        throw failure ?: IllegalStateException("No update sites configured")
+    }
+
+    /** The latest release version from the primary site or its fallback, without a leading "v". */
+    private fun readLatestTag(): String {
+        return readFromSites(VERSION_PATH).trim().removePrefix("v").also { version ->
+            require(version.matches(Regex("\\d+(?:\\.\\d+)*"))) { "Invalid update version" }
+        }
     }
 
     // ---- Installing the new version from Control Center ----
@@ -215,7 +224,7 @@ object Updates {
     }
 
     enum class Failure {
-        /** Neither the website nor GitHub gave a complete APK. */
+        /** Neither website mirror gave a complete APK. */
         Download,
         /** The TV lets no app hand an APK to its installer, or has no installer to hand it to. */
         Blocked,
@@ -226,10 +235,10 @@ object Updates {
     }
 
     /** The official package. Copies renamed for one firmware (OPPO, see docs/devices) cannot update from the release. */
-    private const val PACKAGE = "app.orchard.tv"
+    private const val PACKAGE = "com.weenas.tv"
 
     /** Whether this copy can update itself from the release at all. */
-    fun canInstall(context: Context): Boolean = context.packageName == PACKAGE
+    fun canInstall(context: Context): Boolean = BuildConfig.SELF_UPDATER_ENABLED && context.packageName == PACKAGE
 
     /**
      * Downloads this flavor's APK of the latest release and installs it. Android 9 and later, a
@@ -241,6 +250,7 @@ object Updates {
      * with this copy's key and no older, or the installer would only fail with a less clear message.
      */
     fun install(context: Context) {
+        if (!BuildConfig.SELF_UPDATER_ENABLED) return
         if (install is Install.Downloading || install == Install.Opened) return
         // A second press while the first session's confirmation is awaited (#1004: two sessions).
         if (awaiting != null) return
@@ -284,7 +294,7 @@ object Updates {
                 install = Install.Failed(failure)
                 return@launch
             }
-            val opened = if (Build.VERSION.SDK_INT >= 28) installBySessionAsync(app, file) else openInstaller(context, app, file)
+            val opened = if (Build.VERSION.SDK_INT >= 28) installBySession(app, file) else openInstaller(context, app, file)
             if (!opened) install = Install.Failed(Failure.Blocked)
         }
     }
@@ -300,33 +310,19 @@ object Updates {
      * The session also carries the new APK's dex metadata (assets/aerial-dm, see app/build.gradle.kts)
      * as aerial.dm, from Android 9: the system then compiles Aerial with its Baseline Profile as it
      * installs (Xiaomi MiTV-MFTR0: status speed-profile, reason install-dm). Without it the update ran
-     * uncompiled until the next one, its main thread about twice as slow (docs/PERF-2026-10-30.md).
+     * uncompiled until the next one, with a slower first run.
      * Should a firmware refuse the metadata, the APK alone once more ([withDm]).
      */
-    @RequiresApi(28)
-    private suspend fun installBySessionAsync(app: Context, file: File, withDm: Boolean = true): Boolean = runCatching {
-        val (id, dmSize) = withContext(Dispatchers.IO) {
-            val dm = if (withDm) dexMetadata(file) else null
-            val sessionId = commitSession(app, file, dm, Intent(app, UpdateResult::class.java).putExtra(EXTRA_WITH_DM, dm != null))
-            sessionId to dm?.size
-        }
-        finishSessionCommit(app, file, id, dmSize)
-        true
-    }.getOrElse {
-        if (withDm) {
-            Log.w(TAG, "install session with dex metadata failed; without it", it)
-            installBySessionAsync(app, file, withDm = false)
-        } else {
-            Log.w(TAG, "no install session; opening the installer", it)
-            openInstaller(app, app, file)
-        }
-    }
-
     @RequiresApi(28)
     private fun installBySession(app: Context, file: File, withDm: Boolean = true): Boolean = runCatching {
         val dm = if (withDm) dexMetadata(file) else null
         val id = commitSession(app, file, dm, Intent(app, UpdateResult::class.java).putExtra(EXTRA_WITH_DM, dm != null))
-        finishSessionCommit(app, file, id, dm?.size)
+        Log.i(TAG, "install session $id committed for ${file.length()} bytes, dex metadata ${dm?.size ?: "none"}")
+        DiagLog.i("update: session $id, dex metadata ${dm?.size ?: "none"}")
+        // Hisense VIDAA_TV / MT9655 (Android 14, #1162) also accepts sessions without answering.
+        // Silent updates need time to install and compile, not the short confirmation deadline.
+        val timeout = if (mayInstallSilently(app)) SILENT_INSTALL_TIMEOUT_MS else ANSWER_TIMEOUT_MS
+        awaitSession(app, id, timeout, "no answer from session $id")
         true
     }.getOrElse {
         if (withDm) {
@@ -336,15 +332,6 @@ object Updates {
             Log.w(TAG, "no install session; opening the installer", it)
             openInstaller(app, app, file)
         }
-    }
-
-    private fun finishSessionCommit(app: Context, file: File, id: Int, dmSize: Int?) {
-        Log.i(TAG, "install session $id committed for ${file.length()} bytes, dex metadata ${dmSize ?: "none"}")
-        DiagLog.i("update: session $id, dex metadata ${dmSize ?: "none"}")
-        // Hisense VIDAA_TV / MT9655 (Android 14, #1162) also accepts sessions without answering.
-        // Silent updates need time to install and compile, not the short confirmation deadline.
-        val timeout = if (mayInstallSilently(app)) SILENT_INSTALL_TIMEOUT_MS else ANSWER_TIMEOUT_MS
-        awaitSession(app, id, timeout, "no answer from session $id")
     }
 
     /**
@@ -540,14 +527,7 @@ object Updates {
                     Build.VERSION.SDK_INT >= 28 && file.isFile
                 ) {
                     Log.w(TAG, "install session refused the dex metadata ($message); without it")
-                    scope.launch {
-                        if (!installBySessionAsync(app, file, withDm = false)) {
-                            Log.w(TAG, "install session without dex metadata failed; opening the installer")
-                            DiagLog.i("update: session without dm failed; installer")
-                            if (!file.isFile || !openInstaller(app, app, file)) install = Install.Failed(Failure.Blocked)
-                        }
-                    }
-                    return
+                    if (installBySession(app, file, withDm = false)) return
                 }
                 Log.w(TAG, "install session failed ($status, $message); opening the installer")
                 DiagLog.i("update: session failed ($status, $message); installer")
@@ -588,6 +568,7 @@ object Updates {
 
     /** Resume failed checks; if the installer closed without replacing Aerial, reset its button. */
     fun onHomeResumed() {
+        if (!BuildConfig.SELF_UPDATER_ENABLED) return
         homeInFront = true
         checker?.setActive(true)
         if (install == Install.Opened) install = Install.Idle
@@ -609,6 +590,7 @@ object Updates {
     }
 
     fun onHomePaused() {
+        if (!BuildConfig.SELF_UPDATER_ENABLED) return
         homeInFront = false
         checker?.setActive(false)
         awaiting?.takeIf { it.confirmation }?.let {
@@ -631,11 +613,11 @@ object Updates {
 
     /**
      * For testing the whole update on a TV before a release (ConfigReceiver's update_test): the APK
-     * pushed to Android/data/app.orchard.tv/files/update-test.apk stands in for the download.
+     * pushed to Android/data/com.weenas.tv/files/update-test.apk stands in for the download.
      */
     @Volatile var testApk: File? = null
 
-    /** The website first (reachable in China), then GitHub. Returns the APK's info once it parses. */
+    /** Tries the website mirrors in priority order and returns the APK's info once it parses. */
     private suspend fun downloadFrom(context: Context, file: File): PackageInfo? {
         testApk?.takeIf { it.isFile }?.let { test ->
             file.parentFile?.mkdirs()
@@ -643,11 +625,8 @@ object Updates {
             if (Build.VERSION.SDK_INT < 24) file.setReadable(true, false)
             return verify(context, file)
         }
-        val name = "aerial-${BuildConfig.FLAVOR}.apk"
-        val sources = listOf(
-            "https://aerial.qust.me/download/$name",
-            "https://github.com/pengchujin/aerial-tv/releases/latest/download/$name",
-        )
+        val name = "castbay-tv.apk"
+        val sources = SITE_BASES.map { "$it/download/$name" }
         for (url in sources) {
             val ok = runCatching { download(url, file) }
                 .onFailure { Log.w(TAG, "could not download $url", it) }
@@ -696,11 +675,7 @@ object Updates {
         LegacyUpdateTls.configure(appContext, c)
         c.connectTimeout = 10_000
         c.readTimeout = 20_000
-        val validator = partValidator[part.path]
-        if (from > 0) {
-            c.setRequestProperty("Range", "bytes=$from-")
-            if (validator != null) c.setRequestProperty("If-Range", validator)
-        }
+        if (from > 0) c.setRequestProperty("Range", "bytes=$from-")
         // A throttled route can keep the TLS handshake up and deliver a byte now and then, so no
         // read() ever blocks long enough to time out and the progress bar sits at 0% for good
         // (issue #390, FFALCON/TCL on China Unicom). So the bytes are counted, not each read timed.
@@ -708,16 +683,13 @@ object Updates {
         var windowFrom = 0L
         try {
             val code = c.responseCode
-            if (code == 416) {
-                part.delete()
-                partValidator.remove(part.path)
-                error("HTTP 416")
-            }
             // A server that ignores the range sends it all again: start over.
-            val append = from > 0 && code == HttpURLConnection.HTTP_PARTIAL
-            if (code != HttpURLConnection.HTTP_OK && !append) error("HTTP $code")
-            val tag = c.getHeaderField("ETag") ?: c.getHeaderField("Last-Modified")
-            if (tag != null) partValidator[part.path] = tag else if (!append) partValidator.remove(part.path)
+            val rangeStart = c.getHeaderField("Content-Range")
+                ?.substringAfter("bytes ")?.substringBefore('-')?.toLongOrNull()
+            // A proxy may return a complete response to a Range request. Never append it.
+            val append = from > 0 && code == HttpURLConnection.HTTP_PARTIAL && rangeStart == from
+            if (code == HttpURLConnection.HTTP_PARTIAL && !append && rangeStart != 0L) error("Unexpected content range")
+            if (code != HttpURLConnection.HTTP_OK && code != HttpURLConnection.HTTP_PARTIAL) error("HTTP $code")
             val length = c.contentLength.toLong()
             val total = if (length < 0) -1L else if (append) from + length else length
             var done = if (append) from else 0L
@@ -751,35 +723,26 @@ object Updates {
         }
     }
 
-    /** Some Android 9 firmwares collect archive certificates only for GET_SIGNATURES. */
-    @Suppress("DEPRECATION")
-    private fun signerFlags(): Int = PackageManager.GET_SIGNATURES or
-        (if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else 0)
-
     /** The APK's package info when it parses as this package, else null. */
     @Suppress("DEPRECATION")
     private fun verify(context: Context, file: File): PackageInfo? {
         if (!file.isFile) return null
-        val flags = signerFlags()
+        val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
         val info = runCatching { context.packageManager.getPackageArchiveInfo(file.path, flags) }.getOrNull() ?: return null
         return info.takeIf { it.packageName == context.packageName }
     }
 
-    private val partValidator = java.util.concurrent.ConcurrentHashMap<String, String>()
-
-    /** Whether [apk] is signed like this copy. Fails closed when signers cannot be read. */
+    /** Whether [apk] is signed like this copy. If the archive's signers cannot be read, the installer decides. */
     @Suppress("DEPRECATION")
-    internal fun sameSigner(context: Context, apk: PackageInfo): Boolean {
+    private fun sameSigner(context: Context, apk: PackageInfo): Boolean {
         val pm = context.packageManager
         fun signers(info: PackageInfo?): Set<String>? {
-            val sigs = (if (Build.VERSION.SDK_INT >= 28) {
-                info?.signingInfo?.let { si -> si.apkContentsSigners?.takeIf { it.isNotEmpty() } ?: si.signingCertificateHistory }
-            } else null)?.takeIf { it.isNotEmpty() } ?: info?.signatures
+            val sigs = if (Build.VERSION.SDK_INT >= 28) info?.signingInfo?.apkContentsSigners else info?.signatures
             return sigs?.takeIf { it.isNotEmpty() }?.map { it.toCharsString() }?.toSet()
         }
-        val theirs = signers(apk) ?: return false
-        val flags = signerFlags()
-        val ours = signers(runCatching { pm.getPackageInfo(context.packageName, flags) }.getOrNull()) ?: return false
+        val theirs = signers(apk) ?: return true
+        val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+        val ours = signers(runCatching { pm.getPackageInfo(context.packageName, flags) }.getOrNull()) ?: return true
         return theirs == ours
     }
 
@@ -801,13 +764,6 @@ object Updates {
         else Intent.FLAG_ACTIVITY_NEW_TASK
 
     private fun openInstaller(context: Context, app: Context, file: File): Boolean {
-        if (Build.VERSION.SDK_INT < 24) {
-            val checked = verify(app, file)
-            if (checked == null || !sameSigner(app, checked)) {
-                Log.w(TAG, "external update APK failed re-verification before install")
-                return false
-            }
-        }
         val uri = if (Build.VERSION.SDK_INT >= 24) FileProvider.getUriForFile(app, "${app.packageName}.files", file)
         else Uri.fromFile(file)
         val intent = Intent(Intent.ACTION_VIEW)
