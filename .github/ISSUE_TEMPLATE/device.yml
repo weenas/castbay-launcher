@@ -7,11 +7,11 @@ body:
       value: |
         Device-specific behavior is difficult to diagnose without logs.
 
-        **Easiest option: ask a desktop AI agent to help.** Tell it to read https://tv.weenas.com/adapt.md and adapt CastBay Launcher to your TV. It can collect diagnostics, try supported fixes, and prepare a report for you to review.
+        **Easiest option: ask a desktop AI agent to help.** Tell it to read https://launcher.castbay.app/adapt.md and adapt CastBay Launcher to your TV. It can collect diagnostics, try supported fixes, and prepare a report for you to review.
 
         **Collect diagnostics yourself:**
-        1. On a computer with ADB access to the TV, run `curl -fsSL https://tv.weenas.com/tools/report.sh | TV=<tv-ip> bash`.
-        2. Optionally run `curl -fsSL https://tv.weenas.com/tools/selftest.sh | TV=<tv-ip> bash` to check Home behavior.
+        1. On a computer with ADB access to the TV, run `curl -fsSL https://launcher.castbay.app/tools/report.sh | TV=<tv-ip> bash`.
+        2. Optionally run `curl -fsSL https://launcher.castbay.app/tools/selftest.sh | TV=<tv-ip> bash` to check Home behavior.
 
         Review diagnostic output before posting. Do not include passwords, account details, or IP addresses.
   - type: input

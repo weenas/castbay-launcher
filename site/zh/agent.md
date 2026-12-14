@@ -7,7 +7,7 @@
 1. **亲自在用户电脑上运行命令**，不要只把步骤列给用户。如果你不能执行命令（比如你是手机版或网页版聊天），直接告诉用户：请换成能执行命令的电脑版 Agent（WorkBuddy、豆包电脑版或豆包工作版、千问电脑版、Trae、Claude Code、Codex 等），并在第一次运行命令时允许它执行命令、访问网络。豆包手机版、网页版只会把步骤告诉用户，不会执行。
 2. **不要假装成功。** 每一步都看命令的真实输出；最后必须完成「验收」，把原始输出原样贴给用户，包括 `resolve-activity` 解析到的桌面和 `enabled_accessibility_services` 的内容。没有看到这些输出，就不能说装好了。
 3. **不要卸载、停用任何系统应用**（包括电视原来的桌面），不要删除电视上的任何文件，不要恢复出厂设置。
-4. **只安装 映湾桌面**（包名 `com.weenas.tv`），APK 只从 tv.weenas.com 下载。不要下载、安装任何其他 App，包括应用商店（当贝市场等）、ADB 开启器、投屏或清理工具，也不要从别的网站找「映湾桌面」的 APK。按这份说明装不上时，停下来把输出给用户看，不要另找办法往电视上装东西。用户装 映湾桌面 往往就是想让电视干净，多出任何一个 App 都是在伤害用户。
+4. **只安装 映湾桌面**（包名 `com.weenas.tv`），APK 只从 launcher.castbay.app 下载。不要下载、安装任何其他 App，包括应用商店（当贝市场等）、ADB 开启器、投屏或清理工具，也不要从别的网站找「映湾桌面」的 APK。按这份说明装不上时，停下来把输出给用户看，不要另找办法往电视上装东西。用户装 映湾桌面 往往就是想让电视干净，多出任何一个 App 都是在伤害用户。
 5. 重启电视（`adb reboot`）前先征得用户同意。
 6. 需要用户在电视上操作时（允许调试、同意安装），明确告诉用户按遥控器的哪个键。
 7. 失败时把命令和输出原样给用户看，再对照下面的「常见情况」处理。
@@ -78,7 +78,7 @@ adb shell getprop ro.build.version.release
 ### macOS / Linux：一行命令
 
 ```bash
-curl -fsSL https://tv.weenas.com/install.sh | KEEP_ADB=1 TV=<IP> bash
+curl -fsSL https://launcher.castbay.app/install.sh | KEEP_ADB=1 TV=<IP> bash
 ```
 
 脚本会下载最新版、安装、授权、接管桌面和屏保，结尾打印结果。用户不想让 映湾桌面 保持 ADB 常开时去掉 `KEEP_ADB=1`。
@@ -93,7 +93,7 @@ curl -fsSL https://tv.weenas.com/install.sh | KEEP_ADB=1 TV=<IP> bash
 
 1. 下载 APK：
    ```powershell
-   curl.exe -fL -o castbay-tv.apk https://tv.weenas.com/download/castbay-tv.apk
+   curl.exe -fL -o castbay-tv.apk https://launcher.castbay.app/download/castbay-tv.apk
    ```
 
 2. 安装：`adb install -r castbay-tv.apk`，输出 `Success` 继续。失败时：
@@ -219,7 +219,7 @@ adb shell "sleep 8; dumpsys window | grep mCurrentFocus"
 macOS / Linux：
 
 ```bash
-curl -fsSL https://tv.weenas.com/install.sh | TV=<IP> bash -s restore
+curl -fsSL https://launcher.castbay.app/install.sh | TV=<IP> bash -s restore
 ```
 
 最后加 `--uninstall`（`bash -s restore --uninstall`）会顺便卸载 映湾桌面。
@@ -263,7 +263,7 @@ Android 6、7 没有 `cmd` 时，`disallow_listener` 那条改为：`settings ge
 - **雷鸟 55S595C Ultra（MT9655）等只有「无线调试」的机型**：无线连不上（回 `STLS`、没有配对码）。请用户用 **USB A 对 A 双公线**把电视的 USB 2.0 口接到电脑，电视上会弹授权（C 对 A 线在 855S595C Ultra 上不行，#1473），授权后 `adb tcpip 5555` 再走无线；重启后要再接线执行一次。拿不到授权时能装但接管不了主页键。
 - **海信 VIDAA**：第 7 步改了 `persist.vt.use_home_pkg` 以后，主页键直接进 映湾桌面；但开机仍会先进聚好看（固件在开机完成前拦截第三方 App），按一次主页键即可。
 - **Vidda 其他系统、OPPO K9、雷鸟鹤 6**：能装，但开机进不了 映湾桌面（固件只认自家桌面，除非删掉原桌面，这里不做）。可以把 映湾桌面 当普通 App 用。
-- **验收第 4 条是 0，但第 3 条里有 映湾桌面**：常见于升级之后，系统还在找旧的安装目录（小米 Android 9，#72）。运行 `adb shell am force-stop com.weenas.tv`，等 3 秒，再 `adb shell am start -W -n com.weenas.tv/.MainActivity`，然后重新验收。macOS / Linux 也可以直接运行 `curl -fsSL https://tv.weenas.com/install.sh | TV=<IP> bash -s repair`。
+- **验收第 4 条是 0，但第 3 条里有 映湾桌面**：常见于升级之后，系统还在找旧的安装目录（小米 Android 9，#72）。运行 `adb shell am force-stop com.weenas.tv`，等 3 秒，再 `adb shell am start -W -n com.weenas.tv/.MainActivity`，然后重新验收。macOS / Linux 也可以直接运行 `curl -fsSL https://launcher.castbay.app/install.sh | TV=<IP> bash -s repair`。
 - **用了一段时间后按主页键又回到原桌面**：同上，先试一次上面的强停再打开。
 - **验收第 4 条是 0，第 3 条里也没有 映湾桌面**：有的固件拦截侧载的无障碍服务。请用户在电视的安全中心或权限管理里允许 映湾桌面 自启动、无障碍，然后重新运行 `adb shell am start -n com.weenas.tv/.MainActivity` 再验收。
 - **忘了家长密码**：`adb shell am broadcast -a com.weenas.tv.CONFIG -n com.weenas.tv/.guard.ConfigReceiver --ez clear_pin true`，密码就关掉了。
@@ -275,5 +275,5 @@ Android 6、7 没有 `cmd` 时，`disallow_listener` 那条改为：`settings ge
 - **原来的桌面还能用吗？** 能。原来的桌面作为一个 App 留在 映湾桌面 的 App 列表里（小米的 PatchWall 也在，从「桌面」磁贴进入），打开就是原来的界面和推荐内容。小米影视、PatchWall 的内容都在。
 - **开机广告能去掉吗？** 不能。开机广告是固件在 映湾桌面 启动之前播的。
 - **以后怎么升级？** 1.0.0 起，电视上控制中心出现「有新版本」时点「下载并安装」，在系统安装界面确认即可（小米上验证过）。电视不让 App 安装应用时，再运行一次同样的安装命令（Windows 重复第 3 步的 1、2、3、6 条），设置都会保留。
-- **装好了但有地方不对（主页键、待机、开机、信号源、亮度）**：按 https://tv.weenas.com/zh/adapt.md 给这台电视做适配：自检、当场改能改的、整理成报告。
-- **电视上有问题，想反馈给作者**：macOS / Linux 运行 `curl -fsSL https://tv.weenas.com/tools/report.sh | TV=<IP> bash`，它只读不改，生成 `aerial-report-<机型>.md`；读一遍。没有电脑时，用手机扫个性化里的二维码，在手机页底部「反馈问题」复制诊断信息。
+- **装好了但有地方不对（主页键、待机、开机、信号源、亮度）**：按 https://launcher.castbay.app/zh/adapt.md 给这台电视做适配：自检、当场改能改的、整理成报告。
+- **电视上有问题，想反馈给作者**：macOS / Linux 运行 `curl -fsSL https://launcher.castbay.app/tools/report.sh | TV=<IP> bash`，它只读不改，生成 `aerial-report-<机型>.md`；读一遍。没有电脑时，用手机扫个性化里的二维码，在手机页底部「反馈问题」复制诊断信息。

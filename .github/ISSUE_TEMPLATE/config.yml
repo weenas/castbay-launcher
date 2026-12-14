@@ -1,10 +1,10 @@
 blank_issues_enabled: false
 contact_links:
   - name: Adapt CastBay Launcher to your TV
-    url: https://tv.weenas.com/adapt.md
+    url: https://launcher.castbay.app/adapt.md
     about: Use the device adaptation guide to collect diagnostics and test TV-specific behavior.
   - name: Install guide
-    url: https://tv.weenas.com/agent.md
+    url: https://launcher.castbay.app/agent.md
     about: Install, update, and undo CastBay Launcher; find ADB setup guidance.
   - name: Supported TVs
     url: https://github.com/weenas/castbay-launcher#supported-tvs

@@ -65,7 +65,7 @@ body:
     id: diagnostics
     attributes:
       label: Diagnostics (optional)
-      description: Copy diagnostics from the bottom of the phone control page, or run the read-only report command described at https://tv.weenas.com/adapt.md.
+      description: Copy diagnostics from the bottom of the phone control page, or run the read-only report command described at https://launcher.castbay.app/adapt.md.
       render: markdown
   - type: checkboxes
     id: checks

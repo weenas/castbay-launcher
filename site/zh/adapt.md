@@ -2,13 +2,13 @@
 
 映湾桌面已经装在用户的电视上，但有地方不对：按主页键回不到 映湾桌面、待机或开机后停在原桌面、信号源打开的口不对、亮度条没反应等。你的任务是在用户的电视上**测出哪里不对、能改的当场改好、改不了的把证据整理好**，最后交给用户提交给作者。作者手上只有两台电视，其他品牌都靠你整理的结果。
 
-还没装好 映湾桌面 时，先按 https://tv.weenas.com/zh/agent.md 安装，并完成那里的「验收」。
+还没装好 映湾桌面 时，先按 https://launcher.castbay.app/zh/agent.md 安装，并完成那里的「验收」。
 
 ## 规则
 
 1. **亲自在用户电脑上运行命令**，每一步都看真实输出，不要假装成功。不能执行命令的聊天版 Agent，请用户换成电脑版（WorkBuddy、豆包电脑版、千问电脑版、Trae、Claude Code、Codex 等）。
 2. **不要卸载、停用任何系统应用**（包括原来的桌面），不要删除电视上的文件，不要恢复出厂设置，不要改下面没有列出的系统设置。
-3. **不要安装 映湾桌面 以外的任何 App**（包括应用商店、ADB 开启器、各种工具）。需要重装或升级 映湾桌面 时，只用下面的 `install.sh` 或 tv.weenas.com 上的官方 APK。
+3. **不要安装 映湾桌面 以外的任何 App**（包括应用商店、ADB 开启器、各种工具）。需要重装或升级 映湾桌面 时，只用下面的 `install.sh` 或 launcher.castbay.app 上的官方 APK。
 4. 待机测试、重启（`STANDBY=1`、`REBOOT=1`、`adb reboot`）前先征得用户同意。
 5. 每试一个开关，都记下试之前和试之后的结果；没有帮助的开关要改回去。
 6. 需要用户看电视或按遥控器时，明确告诉用户看什么、按哪个键。
@@ -21,15 +21,15 @@ adb connect <IP>:5555
 adb devices
 ```
 
-后面是 `device` 才算连上。连不上、显示 `unauthorized` 时，按 https://tv.weenas.com/zh/agent.md 的第 1、2 步处理。
+后面是 `device` 才算连上。连不上、显示 `unauthorized` 时，按 https://launcher.castbay.app/zh/agent.md 的第 1、2 步处理。
 
 ## 第 2 步：收集信息并自检
 
 macOS / Linux（Windows 在 Git Bash 或 WSL 里运行）：
 
 ```bash
-curl -fsSL https://tv.weenas.com/tools/report.sh | TV=<IP> bash
-curl -fsSL https://tv.weenas.com/tools/selftest.sh | TV=<IP> bash
+curl -fsSL https://launcher.castbay.app/tools/report.sh | TV=<IP> bash
+curl -fsSL https://launcher.castbay.app/tools/selftest.sh | TV=<IP> bash
 ```
 
 - `report.sh` 只读，生成 `aerial-report-<机型>.md`：机型、固件、桌面和守护的状态、信号源、日志。
@@ -79,7 +79,7 @@ adb shell am broadcast -a com.weenas.tv.CONFIG -n com.weenas.tv/.guard.ConfigRec
 
 ### 按主页键回不到 映湾桌面（`home_on_aerial` / `home_from_app` 失败）
 
-1. 自检里 `guard` 也失败：守护没有运行。运行 `curl -fsSL https://tv.weenas.com/install.sh | TV=<IP> bash -s repair`，或者 `adb shell am force-stop com.weenas.tv`，等 3 秒，再 `adb shell am start -W -n com.weenas.tv/.MainActivity`，然后重新自检。
+1. 自检里 `guard` 也失败：守护没有运行。运行 `curl -fsSL https://launcher.castbay.app/install.sh | TV=<IP> bash -s repair`，或者 `adb shell am force-stop com.weenas.tv`，等 3 秒，再 `adb shell am start -W -n com.weenas.tv/.MainActivity`，然后重新自检。
 2. `home_from_app` 通过但要 5 秒左右：正常。`input keyevent` 模拟的主页键由 Android 自己处理，之后 5 秒内不许后台 App 打开界面；遥控器的主页键由守护直接接住，没有这个等待。
 3. `guard` 通过、`home_from_app` 失败：请用户用实体遥控器按一次主页键，8 秒后运行 `adb shell "dumpsys window | grep mCurrentFocus"`。`input keyevent` 不经过守护的按键过滤，少数电视上结果和遥控器不同，以遥控器为准。
 4. 遥控器也回不来：记下 `report.sh` 输出的「Home」和「Bound services」两节，以及按键后 `adb logcat -d -t 300 | grep -E "AerialGuard|ActivityTaskManager|ActivityManager"` 的输出，交给作者。

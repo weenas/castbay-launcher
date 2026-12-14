@@ -90,7 +90,7 @@ adb connect 192.168.1.20:39201   # 无线调试主页面上的另一组 IP:端�
 电视 IP：<电视IP>
 保持 ADB 常开：要
 
-安装说明在这里：https://tv.weenas.com/zh/agent.md
+安装说明在这里：https://launcher.castbay.app/zh/agent.md
 （打不开时用 https://raw.githubusercontent.com/weenas/castbay-launcher/main/site/zh/agent.md ）
 
 请先完整读完安装说明再动手，然后在我的电脑上亲自运行命令，不要只把步骤告诉我。需要我在电视上操作时提醒我。
@@ -107,12 +107,12 @@ adb connect 192.168.1.20:39201   # 无线调试主页面上的另一组 IP:端�
 **一行命令（macOS / Linux）**：
 
 ```bash
-curl -fsSL https://tv.weenas.com/install.sh | KEEP_ADB=1 TV=192.168.1.20 bash
+curl -fsSL https://launcher.castbay.app/install.sh | KEEP_ADB=1 TV=192.168.1.20 bash
 ```
 
 只有无线调试的电视（见第 1 步）先 `export ADB_PAIR=<配对屏 IP:端口> ADB_CODE=<6 位配对码> ADB_CONNECT=<无线调试主页 IP:端口>`，再跑上面的命令；没有配对码入口的（TCL Q10M、Q10L、鹤 6 Ultra 等）先按[分品牌说明](docs/devices/adb-by-brand.md)用数据线连一次、运行 `adb tcpip 5555`，之后照常跑上面的命令。
 
-**手动**：下载 [castbay-tv.apk](https://tv.weenas.com/download/castbay-tv.apk)。只有无线调试的电视（见第 1 步）按下面两种情况之一先处理好，再运行命令：
+**手动**：下载 [castbay-tv.apk](https://launcher.castbay.app/download/castbay-tv.apk)。只有无线调试的电视（见第 1 步）按下面两种情况之一先处理好，再运行命令：
 
 - **有配对码入口**（索尼 BRAVIA 的 Android 14 等）：按第 1 步配对，连上后运行一次 `adb tcpip 5555`，命令的第一行才用 5555；不运行的话，第一行换成无线调试主页面的 IP:端口，其余不变。
 - **没有配对码入口**（TCL Q10M、Q10L、鹤 6 Ultra 等）：按[分品牌说明](docs/devices/adb-by-brand.md)用数据线把电视连到电脑，授权后运行一次 `adb tcpip 5555`；没走这一步时，命令第一行的 `adb connect <电视IP>:5555` 不适用。
@@ -135,7 +135,7 @@ Windows 用 Agent 装，或照[安装说明](site/zh/agent.md)里的 Windows 步
 
 | 下载 | 用在 |
 |---|---|
-| [castbay-tv.apk](https://tv.weenas.com/download/castbay-tv.apk) | Android 5.0 及以上，先装这个 |
+| [castbay-tv.apk](https://launcher.castbay.app/download/castbay-tv.apk) | Android 5.0 及以上，先装这个 |
 
 装好后按主页键：系统问「使用哪个应用」时选 映湾桌面、再选「始终」就设好了（原生 Android TV 一般是这样）。直接回到原桌面、不问（国产电视大多这样）时，从「我的应用」打开 映湾桌面，它会弹出「设为主屏幕」，按里面的入口去电视设置里打开桌面守护（无障碍）和通知使用权；电视设置里没有这些入口时，映湾桌面 只能当普通 App 用，要接管主页键还得用上面的命令或 Agent 设置一次（覆盖安装，不丢设置）。
 
@@ -144,7 +144,7 @@ Windows 用 Agent 装，或照[安装说明](site/zh/agent.md)里的 Windows 步
 ### 还原
 
 ```bash
-curl -fsSL https://tv.weenas.com/install.sh | TV=192.168.1.20 bash -s restore
+curl -fsSL https://launcher.castbay.app/install.sh | TV=192.168.1.20 bash -s restore
 ```
 
 最后加 `--uninstall`（`bash -s restore --uninstall`）会顺便卸载 映湾桌面。不能运行 bash（Windows）时，逐条的 adb 命令见[安装说明的「还原」](site/zh/agent.md#还原)。
@@ -152,7 +152,7 @@ curl -fsSL https://tv.weenas.com/install.sh | TV=192.168.1.20 bash -s restore
 想交给 AI 还原，把这段直接发过去（要能在电脑上运行命令）：
 
 ```text
-请按 https://tv.weenas.com/zh/agent.md 里「还原」一节的步骤，把我电视（IP：<电视IP>）的桌面还原成原来的，映湾桌面 先不卸载。
+请按 https://launcher.castbay.app/zh/agent.md 里「还原」一节的步骤，把我电视（IP：<电视IP>）的桌面还原成原来的，映湾桌面 先不卸载。
 请在我的电脑上亲自运行命令，最后把 settings get secure enabled_accessibility_services 和按主页键后的 dumpsys window | grep mCurrentFocus 原始输出贴给我。
 ```
 
@@ -298,7 +298,7 @@ curl -fsSL https://tv.weenas.com/install.sh | TV=192.168.1.20 bash -s restore
 **1. 交给 Agent（最省事）**：发给能在电脑上运行命令的 Agent。它会自检，能改的当场改好（比如信号源编号），最后整理成一份报告，你看过再提交。
 
 ```text
-请按 https://tv.weenas.com/zh/adapt.md 给我的电视做 映湾桌面 适配。
+请按 https://launcher.castbay.app/zh/adapt.md 给我的电视做 映湾桌面 适配。
 电视 IP：<电视IP>
 哪里不对：<比如：按主页键回到原桌面 / HDMI 2 打开的是 HDMI 1 / 待机后停在原桌面>
 
@@ -309,7 +309,7 @@ curl -fsSL https://tv.weenas.com/install.sh | TV=192.168.1.20 bash -s restore
 
 **2. 用手机提交**：控制中心 → 个性化，扫二维码，手机页最下面「反馈问题 → 显示诊断信息 → 去 GitHub 反馈」。型号和版本会自动填进[机型适配模板](https://github.com/weenas/castbay-launcher/issues/new?template=device.yml)，诊断信息自动复制，粘贴进去就行。
 
-电脑上也可以自己跑：`curl -fsSL https://tv.weenas.com/tools/report.sh | TV=<电视IP> bash`（只读）和 `curl -fsSL https://tv.weenas.com/tools/selftest.sh | TV=<电视IP> bash`（按主页键、打开设置，看 映湾桌面 能不能回来），把两份输出贴进模板。诊断信息不含账号、IP、Wi-Fi 名称和 App 列表。你的电视能正常用，也欢迎用[实测可用模板](https://github.com/weenas/castbay-launcher/issues/new?template=works.yml)告诉大家。
+电脑上也可以自己跑：`curl -fsSL https://launcher.castbay.app/tools/report.sh | TV=<电视IP> bash`（只读）和 `curl -fsSL https://launcher.castbay.app/tools/selftest.sh | TV=<电视IP> bash`（按主页键、打开设置，看 映湾桌面 能不能回来），把两份输出贴进模板。诊断信息不含账号、IP、Wi-Fi 名称和 App 列表。你的电视能正常用，也欢迎用[实测可用模板](https://github.com/weenas/castbay-launcher/issues/new?template=works.yml)告诉大家。
 
 ## 开发
 
