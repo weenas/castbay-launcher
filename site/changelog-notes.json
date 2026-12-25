@@ -1,6 +1,25 @@
 {
   "releases": [
     {
+      "v": "1.2.0",
+      "zh": [
+        "映湾桌面 1.2.0。",
+        "优化壁纸视频切换和竖屏显示，减少切换时的画面闪动并保持界面尺寸一致。",
+        "修复更新安装器在系统快速返回时误判安装失败。",
+        "改善屏保视频上传中断后的文件清理；新图标保存失败时保留原图。",
+        "过滤遥控器延迟重复按键，并修复从最近任务返回后桌面状态丢失。",
+        "改善特定海尔机型的信号源切换，并适配 TCL MT5879 新固件的主页键行为。"
+      ],
+      "en": [
+        "CastBay Launcher 1.2.0.",
+        "Improve wallpaper video transitions and portrait display sizing to reduce visual jumps and keep the interface at a consistent scale.",
+        "Fix the installer treating a quick system response as an installation failure.",
+        "Clean up interrupted screensaver video uploads and preserve the original icon when saving a replacement fails.",
+        "Filter delayed repeated remote key presses and restore Home state after returning from Recents.",
+        "Improve input switching on specific Haier models and handle the Home key on newer TCL MT5879 firmware."
+      ]
+    },
+    {
       "v": "1.1.2",
       "zh": [
         "映湾桌面 1.1.2。",

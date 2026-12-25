@@ -1,0 +1,6 @@
+CastBay Launcher 1.2.0.
+- Improve wallpaper video transitions and portrait display sizing to reduce visual jumps and keep the interface at a consistent scale.
+- Fix the installer treating a quick system response as an installation failure.
+- Clean up interrupted screensaver video uploads and preserve the original icon when saving a replacement fails.
+- Filter delayed repeated remote key presses and restore Home state after returning from Recents.
+- Improve input switching on specific Haier models and handle the Home key on newer TCL MT5879 firmware.
