@@ -305,3 +305,17 @@ adb shell settings put global adb_enabled 0
 
 - 实体遥控器按主页键：固件先按组件拉起聚好看（`com.jamdeo.tv.vod/com.ju.main.launcher.LauncherActivity`）约 0.5–1 秒，再把 MAIN 交给 Aerial（`persist.vt.use_home_pkg=app.orchard.tv`，日志里没有守护拉回）。ADB 注入的 HOME 不经过这段，测不出来。
 - 装有 VIDAA 包时守护不开按键过滤（`keysPassThrough`）。报告人试 `filterHomeAlways`：重启前不闪，重启后主页键被吞、停在聚好看，已撤回。这一下闪是固件行为，目前没办法。
+| VIDAA_TV（70V1F-S，`NOVA72691`） | Android 9，Novatek NT72691（n62020），armeabi-v7a，固件 `04.02.60.03` | 装得上；`set-home-activity` 无效，按主页键进聚好看；禁用聚好看的桌面组件会卡在开机动画（见下面「海信 70V1F-S」）。官方版 Aerial 的用量统计接管没有在这台上测过 | PR #872 |
+
+## 海信 70V1F-S（`NOVA72691`，NT72691，安卓 9，固件 04.02.60.03，PR #872，2026-10-28/29 报告人实测）
+
+报告人用自己的桌面 App 试的，不是 Aerial。原桌面是 `com.jamdeo.tv.vod/com.ju.main.launcher.LauncherActivity`（聚好看），HOME priority 50，第三方桌面的 priority 被压成 0。
+
+- **不要禁用聚好看的桌面组件**（`pm disable … LauncherActivity`）：开机不再发出 HOME 的 `START`，没有窗口可画，开机动画不退出，`sys.boot_completed` 一直为空（两次开机各看了 4 分钟）。换成系统设置里的 `.FallbackHome` 也一样，它反复 finish 再被拉起。
+- `cmd package set-home-activity` 返回 `Success`，但只写成 `always="false"`，主页键仍进聚好看。
+- `settings put system settings_startup_source_custom_pkg_key <包名>` 改了两次、重启两次，开机仍进聚好看（和上面「开机自启」一节一致）。
+- 第三方无障碍服务能绑定，收不到聚好看的窗口事件，和 Vidda C1S（#545）一样。
+- `adb shell input keyevent 3` 被固件吞掉，日志里没有任何 `START`。这台上测主页键只能用实体遥控器。
+- 第三方 App 在 `boot_completed` 之后 8–10 秒才能启动，之前 `am start` 报 `Activity class … does not exist`。
+- `am kill` 对聚好看无效；`am force-stop com.jamdeo.tv.vod` 能释放约 180 MB，下次开机系统照样拉起。
+- **没测过的**：1.49 起的用量统计接管（C1S 上 1–2 秒回到 Aerial）、`persist.vt.use_home_pkg`、`persist.sys.boot.source_pkg`。报告里「不 root 接管不了」的结论不包括这三条。

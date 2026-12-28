@@ -99,6 +99,7 @@ import app.orchard.tv.system.HisenseSources
 import app.orchard.tv.system.KonkaSources
 import app.orchard.tv.system.HomeReopen
 import app.orchard.tv.system.EXTRA_FROM_HOME_KEY
+import app.orchard.tv.system.recentsPackage
 import app.orchard.tv.system.returnsFromRecents
 import app.orchard.tv.system.LaunchFallback
 import app.orchard.tv.system.LatePress
@@ -455,7 +456,12 @@ class MainActivity : ComponentActivity() {
             if (intent.action == Intent.ACTION_SCREEN_OFF) {
                 screenOffAt = SystemClock.uptimeMillis()
                 BootOpen.noteScreenOff(context)
-                if (realStarted) vm.screenOff = true
+                if (realStarted) {
+                    vm.screenOff = true
+                    // Switched off in an app: the next evening starts at the top row, not on that
+                    // app's tile, which may be far down the grid (issue #2154).
+                    if (openedAppSinceHome) vm.homeResetPending = true
+                }
                 return
             }
             if (realStarted) vm.screenOff = false
@@ -987,7 +993,8 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (locked) return
-        DiagLog.i("onNewIntent ${intent.action}")
+        val from = if (Build.VERSION.SDK_INT >= 22) referrer?.host else null
+        DiagLog.i("onNewIntent ${intent.action} from $from${if (intent.hasCategory(Intent.CATEGORY_HOME)) " home" else ""}${if (intent.hasExtra(EXTRA_FROM_HOME_KEY)) " key" else ""}")
         if (intent.getBooleanExtra(EXTRA_WOKE, false)) openBootSource("brought back on wake")
         if (intent.getBooleanExtra(EXTRA_REOPEN_BOOT, false)) openBootSource("covered by the stock launcher", again = true)
         if (intent.action == ACTION_PREVIEW_SCREENSAVER) {
@@ -1021,6 +1028,7 @@ class MainActivity : ComponentActivity() {
             SystemClock.uptimeMillis(),
             awayFrom = pausedAt,
             screenOffAt = screenOffAt,
+            recents = recentsPackage(),
         )
 
     private var pausedAt = Long.MIN_VALUE / 2
@@ -1234,6 +1242,11 @@ class MainActivity : ComponentActivity() {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) remove("android:activity.packageName")
             }
         }
+        // The guard not running: PatchWall's own home all the same (StandIn.homeBehind).
+        if (openHomeBehind(app)) {
+            HomeGuardService.allowStockLauncher(this)
+            return
+        }
         // Xiaomi's settings tile can close at once like Control Center's button (issue #834).
         LaunchFallback.arm(if (app.packageName == "com.xiaomi.mitv.settings") SystemProbe.settingsFallbacks(this) else emptyList())
         // Older Konka: an input tile switches like Control Center's list, the input first and then
@@ -1285,7 +1298,18 @@ class MainActivity : ComponentActivity() {
             .any { it.activityInfo.packageName == pkg }
     }.getOrDefault(false)
 
+    /** PatchWall's home where its entry is another app's screen (StandIn.homeBehind, issue #2157). */
+    private fun openHomeBehind(app: AppEntry): Boolean {
+        if (app.source != null || app.shortcut != null) return false
+        val home = StandIn.homeBehind(this, app.component) ?: return false
+        DiagLog.i("${app.component.className} is not ${app.packageName}'s own page; opening ${home.className}")
+        return runCatching {
+            startActivity(Intent(Intent.ACTION_MAIN).setComponent(home).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.isSuccess
+    }
+
     private fun startStockLauncher(app: AppEntry): Boolean {
+        if (openHomeBehind(app)) return true
         val intent = app.launchIntent()
         return try {
             startActivity(intent)
