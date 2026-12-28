@@ -85,24 +85,8 @@ class LiveBackdropTest {
         }
     }
 
-    @Test fun aNewStillFromTheSameAerialAppearsWithoutDimming() {
-        val levels = transition(Wallpapers.LIVE)
-        // The old image may remain for a frame until recomposition. Never fade through grey.
-        assertTrue("levels=$levels", levels.last() == 255 && levels.all { it == 0 || it == 255 })
-    }
-
-    @Test fun stopThenReplaceTheStillBeforeReturningHome() {
-        val levels = transition(Wallpapers.LIVE, stopped = true)
-        assertTrue("levels=$levels", levels.last() == 136 && levels.all { it == 116 || it == 136 })
-    }
-
     @Test fun aNewPhotoStillDissolves() {
         val levels = transition("daily:latest")
-        assertTrue("levels=$levels", levels.any { it in 1..254 })
-    }
-
-    @Test fun changingAwayFromTheAerialStillDissolves() {
-        val levels = transition(Wallpapers.LIVE, "daily:latest")
         assertTrue("levels=$levels", levels.any { it in 1..254 })
     }
 }

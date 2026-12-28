@@ -11,7 +11,6 @@ import android.provider.Settings
 import app.orchard.tv.apps.IconLibrary
 import app.orchard.tv.guard.GuardSetup
 import app.orchard.tv.system.DeviceClass
-import app.orchard.tv.wallpaper.AerialQuality
 import java.security.MessageDigest
 
 /**
@@ -217,9 +216,6 @@ object AerialSettings {
 
     val screensaverChoices = listOf(2, 5, 10, 20, NEVER)
 
-    /** Which of Apple's files the aerial screensaver plays; Auto is the best this TV decodes (issues #198, #217). */
-    var aerialQuality by mutableStateOf(AerialQuality.Auto); private set
-
     var effects by mutableStateOf(Effects.Auto); private set
 
     /** This TV counts as low-end for [Effects.Auto]; see DeviceClass. */
@@ -267,7 +263,6 @@ object AerialSettings {
         }
         backStartsScreensaver = prefs.getBoolean("back_starts_screensaver", false)
         screensaverMinutes = prefs.getInt("screensaver_minutes", DEFAULT_SCREENSAVER_MINUTES)
-        aerialQuality = AerialQuality.of(prefs.getString("aerial_quality", null))
         effects = Effects.of(prefs.getString("effects", null))
         lowEnd = DeviceClass.lowEnd(app)
     }
@@ -389,11 +384,6 @@ object AerialSettings {
     fun chooseBackStartsScreensaver(on: Boolean) {
         backStartsScreensaver = on
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("back_starts_screensaver", on) }
-    }
-
-    fun chooseAerialQuality(quality: AerialQuality) {
-        aerialQuality = quality
-        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString("aerial_quality", quality.key) }
     }
 
     fun chooseScreensaverMinutes(minutes: Int) {

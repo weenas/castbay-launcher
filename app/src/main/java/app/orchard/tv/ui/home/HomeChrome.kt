@@ -330,18 +330,13 @@ private fun Pictures(
         if (wallpaper == held.second) snapshotFlow { gridGlass() < 0.01f || moving() }.first { it }
         held = frosted to wallpaper
     }
-    // An updated still of the live aerial is already the cover for the returning film.
-    // Keep one state per live session so Dissolve never fades from a stale frame.
-    // On switching away, the outgoing layer still reads its own last picture.
-    val livePicture = if (wallpaper == Wallpapers.LIVE) rememberUpdatedState(backdrop) else null
     Dissolve(
-        targetState = (if (livePicture == null) backdrop else null) to livePicture,
+        targetState = backdrop,
         durationMs = 450,
         easing = Motion.EaseOut,
         modifier = Modifier.fillMaxSize(),
         label = "ambient",
-    ) { (picture, live) ->
-        val bmp = live?.value ?: picture
+    ) { bmp ->
         // In "Follow App" mode there is no frosted copy: the app's light is small and soft
         // already, so it makes the glass itself, changing with it.
         val own = remember(bmp, frosted == null) { bmp?.takeIf { frosted == null }?.let(::plateTinted) }

@@ -120,10 +120,6 @@ import app.orchard.tv.ui.theme.Motion
 import app.orchard.tv.ui.theme.Palette
 import app.orchard.tv.ui.theme.Type
 import app.orchard.tv.wallpaper.PhoneServer
-import app.orchard.tv.wallpaper.AerialFormats
-import app.orchard.tv.wallpaper.AerialQuality
-import app.orchard.tv.wallpaper.AerialSet
-import app.orchard.tv.wallpaper.AerialStream
 import app.orchard.tv.wallpaper.ScreensaverMode
 import app.orchard.tv.system.SystemScreensaver
 import app.orchard.tv.wallpaper.Wallpaper
@@ -485,32 +481,13 @@ fun WallpaperSheet(
                                 },
                                 note, first = true,
                             ) { ScreensaverChoice(onStartScreensaver, sectionFocus, firstFocus, lastFocus, markBoundary, handleSectionBoundaryKey) }
-                            // Only the qualities this TV can play; a 1080p-only TV has nothing to choose.
-                            val qualities = remember { AerialFormats.supported(context) }
-                            if (qualities.size > 1) {
-                                // The films kept on the TV (AerialSet, AerialStream): how many, how much
-                                // space at most, and how they change. In place of the quality's own note,
-                                // as a note shows two lines at most.
-                                val keeps = stringResource(
-                                    R.string.ss_aerial_keeps,
-                                    remember { android.text.format.Formatter.formatShortFileSize(context, AerialStream.keepLimit(context)) },
-                                    AerialSet.MAX,
-                                )
-                                Choices(
-                                    R.string.ss_quality, keeps, note,
-                                    listOf(AerialQuality.Auto to R.string.ss_quality_auto, AerialQuality.Hd to R.string.ss_quality_hd) +
-                                        listOf(AerialQuality.Uhd to R.string.ss_quality_uhd, AerialQuality.DolbyVision to R.string.ss_quality_dv)
-                                            .filter { it.first in qualities },
-                                    AerialSettings.aerialQuality, AerialSettings::chooseAerialQuality, leftTarget = sectionFocus,
-                                )
-                            }
                             // The clock screensaver is its clock, and the others show none.
-                            if (Wallpapers.screensaver == ScreensaverMode.Aerial || Wallpapers.screensaver == ScreensaverMode.Photos) Choices(
+                            if (Wallpapers.screensaver == ScreensaverMode.Photos) Choices(
                                 R.string.ss_show_time, stringResource(R.string.ss_show_time_hint), note,
                                 listOf(true to R.string.st_on, false to R.string.st_off),
                                 AerialSettings.screensaverClock, AerialSettings::chooseScreensaverClock, leftTarget = sectionFocus,
                             )
-                            if (Wallpapers.screensaver == ScreensaverMode.Aerial || Wallpapers.screensaver == ScreensaverMode.Photos) Choices(
+                            if (Wallpapers.screensaver == ScreensaverMode.Photos) Choices(
                                 R.string.ss_show_caption, stringResource(R.string.ss_show_caption_hint), note,
                                 listOf(true to R.string.st_on, false to R.string.st_off),
                                 AerialSettings.screensaverCaption, AerialSettings::chooseScreensaverCaption, leftTarget = sectionFocus,
@@ -1001,7 +978,6 @@ private fun WallpaperRows(
     val hasOptionsBelow = downTarget != null
     val list = remember(items, selected, dailyTitle, rotateTitle, videosTitle) {
         buildList {
-            addAll(items.filter { it.kind == WallpaperKind.Live })
             // Each video on its own, and with two or more one card that plays them in turn (#762).
             val videos = items.filter { it.kind == WallpaperKind.Video && it.id != Wallpapers.VIDEOS }
             if (videos.size > 1 || selected == Wallpapers.VIDEOS) add(Wallpaper(Wallpapers.VIDEOS, WallpaperKind.Video, videosTitle))
@@ -1106,7 +1082,7 @@ private fun WallpaperCard(
     val selected = Wallpapers.selectedId == wp.id
     // A moving wallpaper's card is made again when the frame it stopped on changes, also while the
     // sheet is open: the film stopped as the sheet opened is decoded seconds later (Xiaomi MiTV-MFTR0).
-    val picture = if (wp.kind == WallpaperKind.Live || wp.kind == WallpaperKind.Video) Wallpapers.pictureVersion else 0
+    val picture = if (wp.kind == WallpaperKind.Video) Wallpapers.pictureVersion else 0
     // The picture is cut to the card's continuous outline once, at the size it is drawn, so the
     // card is one image draw and nothing is clipped (see SmoothCorners.kt).
     val density = LocalDensity.current
@@ -1161,7 +1137,7 @@ private fun WallpaperCard(
                     ) { GlyphIcon(Glyph.Check, Palette.OnFocus, 13.dp) }
                 }
                 // The aerial wallpaper moves; its card shows the last frame it stopped on.
-                if (wp.kind == WallpaperKind.Live || wp.kind == WallpaperKind.Video) {
+                if (wp.kind == WallpaperKind.Video) {
                     GlyphIcon(Glyph.Play, Color.White, 22.dp, Modifier.align(Alignment.BottomStart).padding(7.dp))
                 }
                 // An input's picture cannot be copied for a card: its mark over the dark picture.
@@ -1446,7 +1422,6 @@ private fun ScreensaverChoice(
     // Standby only where the guard can put the TV to sleep (issue #1436), or still chosen.
     val sleep = remember { HomeGuardService.canSleep } || Wallpapers.screensaver == ScreensaverMode.Sleep
     val modes = buildList {
-        add(ScreensaverMode.Aerial to R.string.ss_aerial)
         addAll(listOf(
         ScreensaverMode.Photos to R.string.ss_photos,
         ScreensaverMode.Clock to R.string.ss_clock,

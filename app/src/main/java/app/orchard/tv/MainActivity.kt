@@ -66,8 +66,6 @@ import app.orchard.tv.guard.GuardSetup
 import app.orchard.tv.guard.HomeGuardService
 import app.orchard.tv.ui.home.FilmAfterInput
 import app.orchard.tv.ui.home.HomeScreen
-import app.orchard.tv.ui.home.AerialStart
-import app.orchard.tv.ui.home.LiveFilm
 import app.orchard.tv.ui.home.saverCarriesWallpaper
 import app.orchard.tv.ui.home.asFocusedTile
 import app.orchard.tv.ui.theme.LocalReducedMotion
@@ -88,7 +86,6 @@ import app.orchard.tv.system.DiagLog
 import app.orchard.tv.system.FrameStats
 import app.orchard.tv.system.DroidlogicTvControl
 import app.orchard.tv.system.HisiliconTpvSources
-import app.orchard.tv.wallpaper.AerialFormats
 import app.orchard.tv.wallpaper.ScreensaverMode
 import app.orchard.tv.system.SystemScreensaver
 import app.orchard.tv.system.WhaleyBoot
@@ -746,11 +743,6 @@ class MainActivity : ComponentActivity() {
     /** Back on the top row, 150 ms after its lift. */
     private val startAsked = Runnable { if (vm.resumed) startScreensaver(asked = true) }
 
-    /** The Dolby Vision screensaver's start, fetched to disk while Home is still up (AerialStart.prepareAhead). */
-    private val prepareScreensaver = Runnable {
-        if (vm.resumed && !vm.screensaverVisible) lifecycleScope.launch { AerialStart.prepareAhead(this@MainActivity, SAVER_AHEAD_MS) }
-    }
-
     /** Home's bounce did not bring Aerial back in time: the film lets its decoder go as usual. */
     private val endHomeBounce = Runnable {
         if (vm.homeBounce) DiagLog.i("not back from Home's bounce; the film lets go")
@@ -785,16 +777,12 @@ class MainActivity : ComponentActivity() {
         // 4K (TCL MT5879). Not with Dolby Vision chosen by hand, which the wallpaper does not play.
         val carry = saverCarriesWallpaper(this)
         if (!carry && !dreamFails(this) && SystemScreensaver.isAerials(this)) {
-            // The dream's film needs the decoder the wallpaper's holds: TCL MT5879 failed Dolby
-            // Vision beside it and the dream fell back to 4K HEVC.
-            LiveFilm.onHome?.letDecoderGo()
             if (SystemScreensaver.startDream(this)) {
                 DiagLog.i("screensaver starts as the system's dream")
                 dreamAskedAt = SystemClock.uptimeMillis()
                 SystemScreensaver.noteDreamAsked()
                 return
             }
-            LiveFilm.onHome?.goOn()
         }
         DiagLog.i("screensaver starts (${Wallpapers.screensaver})")
         vm.screensaverVisible = true
@@ -824,7 +812,6 @@ class MainActivity : ComponentActivity() {
         SystemScreensaver.forgetDreamAsked()
         noteDreamFails(this)
         DiagLog.i("the system's dream did not show; Aerial's own screensaver instead")
-        LiveFilm.onHome?.goOn()
         startScreensaver(asked = false)
     }
     private var swallowKeyUp = -1
@@ -853,7 +840,6 @@ class MainActivity : ComponentActivity() {
     private fun restartIdleTimer() {
         vm.lastInputAt = SystemClock.uptimeMillis()
         idleHandler.removeCallbacks(showScreensaver)
-        idleHandler.removeCallbacks(prepareScreensaver)
         // Not once paused: keys still reach Aerial between onPause and the opened app's window
         // taking focus (TCL MT5879: a press 18 ms after onPause, focus gone 400 ms later), and a
         // timer set then would start the screensaver over the app's video (issue #974).
@@ -862,7 +848,6 @@ class MainActivity : ComponentActivity() {
         if (!never) {
             val idle = idleBeforeScreensaver()
             idleHandler.postDelayed(showScreensaver, idle)
-            if (idle > SAVER_AHEAD_MS) idleHandler.postDelayed(prepareScreensaver, idle - SAVER_AHEAD_MS)
         }
         // Not with "System": the firmware's screensaver is wanted then, and holding the screen on
         // held it off (Xiaomi's starts on its own timer, screen_saver_timeout).

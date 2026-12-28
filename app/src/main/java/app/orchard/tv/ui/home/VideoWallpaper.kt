@@ -32,7 +32,7 @@ import app.orchard.tv.ui.components.FilmSlot
 import app.orchard.tv.settings.AerialSettings
 import app.orchard.tv.system.DiagLog
 import app.orchard.tv.ui.theme.Motion
-import app.orchard.tv.wallpaper.AerialStream
+import app.orchard.tv.wallpaper.FilmKeyFrame
 import app.orchard.tv.wallpaper.ScreensaverVideos
 import app.orchard.tv.wallpaper.Wallpapers
 import kotlinx.coroutines.Dispatchers
@@ -463,14 +463,14 @@ private const val SHAPE_SLACK = 0.02f
 
 /**
  * The key frame of the owner's video [id] nearest [atMs] at [w]×[h], with its own moment, decoded
- * in the app (AerialStream.keyFrameOfFile); null where it cannot be (not MP4, not H.264 or HEVC,
+ * in the app (FilmKeyFrame.keyFrameOfFile); null where it cannot be (not MP4, not H.264 or HEVC,
  * no software decoder, a green frame).
  */
 internal suspend fun keyFrameOfVideo(context: android.content.Context, id: String, atMs: Long, w: Int, h: Int): Pair<Bitmap, Long>? {
     val film = withContext(Dispatchers.IO) { ScreensaverVideos.all(context).firstOrNull { it.id == id } } ?: return null
     val started = android.os.SystemClock.elapsedRealtime()
     val frame = try {
-        withTimeoutOrNull(VIDEO_KEY_FRAME_MS) { AerialStream.keyFrameOfFile(film.file, id, atMs, w, h) }
+        withTimeoutOrNull(VIDEO_KEY_FRAME_MS) { FilmKeyFrame.keyFrameOfFile(film.file, id, atMs, w, h) }
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
     } catch (e: Throwable) {

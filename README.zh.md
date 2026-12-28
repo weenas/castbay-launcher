@@ -7,7 +7,7 @@
 **你的电视，你的桌面。**
 
 映湾桌面围绕投屏设备和信号源打造：把 HDMI 设备放在 App 旁边，标记 Apple TV、游戏机或机顶盒，按一下就回到正在看的内容。<br>
-适用于 Android TV 电视、盒子和投影仪，开机进入桌面，支持个性化 App 布局、壁纸和航拍屏保。
+适用于 Android TV 电视、盒子和投影仪，开机进入桌面，支持个性化 App 布局、壁纸与轻量屏保。
 
 [English](README.md) · **中文**
 
@@ -39,9 +39,9 @@
 - **iPhone 遥控**：需要在电视上开启网络调试。ADB 只通过电视本机回环地址（`127.0.0.1`）注入按键，不连接外部 ADB 设备、不上传数据。
 - **图标库**：常用 App 直接用做好的 16:9 磁贴图，一个 App 可以有好几张，在手机上点开 App 挑，每张都写着来源。图来自 [le5inioo](https://github.com/le5inioo) 画的一套（[#706](https://github.com/pengchujin/aerial-tv/issues/706)）、App 自己的 tvOS 版图标、Aerial 自己画的系统 App 图标和当贝桌面。
 - **控制中心**：在第一排按上键到右上角打开，有信号源、网络、设置、音量、亮度和个性化。
-- **屏保**：Apple TV 的 114 段航拍影片，电视支持时播 4K 或 4K 杜比视界，也可以换成照片、时钟或从手机添加的本地视频（[说明](docs/SCREENSAVER_VIDEOS.md)）。
-- **壁纸**：必应每日精选、14 张内置壁纸、用手机扫码传的照片和视频，或者航拍：停在主屏幕 10 秒后在磁贴后面播放，按任意键停在当前画面。
-- **个性化**：每排 4、5 或 6 个 App、单排或双排、App 名称和按键声音都能调整；首页使用玻璃底板、左上小号时钟和标准焦点样式，屏保默认显示时间与地点。
+- **屏保**：照片、时钟或从手机添加的本地视频（[说明](docs/SCREENSAVER_VIDEOS.md)），也支持与系统屏保或自动息屏配合。
+- **壁纸**：必应每日精选、14 张内置壁纸、用手机扫码传的照片和本地视频。
+- **个性化**：每排 4、5 或 6 个 App、单排或双排、App 名称和按键声音都能调整；首页使用玻璃底板、左上小号时钟和标准焦点样式，照片屏保默认显示时间与地点。
 
 <p align="center">
   <img src="site/img/folder.jpg" width="49%" alt="打开的文件夹">
@@ -49,7 +49,7 @@
 </p>
 
 <p align="center">
-  <img src="site/img/screensaver-aerial.jpg" width="49%" alt="航拍屏保">
+  <img src="site/img/screensaver-clock.jpg" width="49%" alt="时钟屏保">
   <img src="site/img/columns.jpg" width="49%" alt="个性化：每排 App 选 4、5 或 6 个">
 </p>
 
@@ -327,4 +327,4 @@ BUILD=1 KEEP_ADB=1 TV=<电视IP> tools/install.sh
 
 [MIT](LICENSE)。Inter 字体使用 [SIL Open Font License](FONT-LICENSE-OFL.txt)。系统 App 的图标用的是 [Material Symbols](https://github.com/google/material-design-icons)（Apache 2.0）。图标库里的磁贴图归各自的作者：[le5inioo](https://github.com/le5inioo) 画的那套来自 [#706](https://github.com/pengchujin/aerial-tv/issues/706)（原图和名字见他的 [aerial-mitv-mftr0](https://github.com/le5inioo/aerial-mitv-mftr0/tree/main/docs/tile-icons)，MIT），tvOS 版图标和当贝桌面的图归各 App 和当贝，手机页上每张图都注明了来源。
 
-Aerial 是独立的开源项目，与 Apple、小米、TCL 等公司无关。航拍影片版权归 Apple，由 Apple 的服务器直接播放；每日精选图片来自必应。
+映湾桌面是独立的开源项目，与 Apple、小米、TCL 等公司无关。每日精选图片来自必应。

@@ -15,7 +15,6 @@ import app.orchard.tv.system.SystemProbe
 import app.orchard.tv.update.Updates
 import app.orchard.tv.ui.components.DiagLayers
 import app.orchard.tv.ui.components.UhdCanvas
-import app.orchard.tv.wallpaper.AerialQuality
 import app.orchard.tv.wallpaper.ScreensaverMode
 import app.orchard.tv.wallpaper.Wallpapers
 import kotlinx.coroutines.launch
@@ -215,7 +214,7 @@ class ConfigReceiver : BroadcastReceiver() {
             AerialSettings.init(context)
             val before = Wallpapers.selectedId
             if (id.isNotEmpty()) Wallpapers.select(id)
-            resultData = "wallpaper_before=$before aerial_quality=${AerialSettings.aerialQuality.key}"
+            resultData = "wallpaper_before=$before"
             return
         }
         // ... --es skip_layers picture,plate   (parts of Home left undrawn until Aerial restarts, to
@@ -224,15 +223,10 @@ class ConfigReceiver : BroadcastReceiver() {
             resultData = "skip_layers=" + DiagLayers.skip(list).joinToString(",")
             return
         }
-        // ... --es effects auto|full|lite / --es aerial_quality auto|1080p|4k|dolby_vision
-        //                                 (as in Personalize; for comparing frame times of each)
+        // ... --es effects auto|full|lite (as in Personalize; for comparing frame times of each)
         intent.getStringExtra("effects")?.let { key ->
             AerialSettings.init(context)
             Effects.entries.firstOrNull { it.key == key }?.let(AerialSettings::chooseEffects)
-        }
-        intent.getStringExtra("aerial_quality")?.let { key ->
-            AerialSettings.init(context)
-            AerialQuality.entries.firstOrNull { it.key == key }?.let(AerialSettings::chooseAerialQuality)
         }
         // Opt-in for an input ("*" = any recognized Apple TV input). Empty input disables.
         // Optional player and current-input setting key allow testing other firmware routes.

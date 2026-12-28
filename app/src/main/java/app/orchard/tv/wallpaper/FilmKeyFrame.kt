@@ -413,4 +413,22 @@ internal object FilmKeyFrame {
     private const val MAX_OPENS = 12
     private const val DECODE_MS = 3_000L
     private const val WAIT_US = 10_000L
+
+    private val keyFrames = kotlinx.coroutines.Dispatchers.IO.limitedParallelism(1)
+
+    /**
+     * The key frame of the owner's video [file] nearest [atMs], at [w]×[h], read and decoded in this
+     * process off the hardware decoder the paused wallpaper player still holds.
+     */
+    suspend fun keyFrameOfFile(file: java.io.File, key: String, atMs: Long, w: Int, h: Int): Frame =
+        kotlinx.coroutines.runInterruptible(keyFrames) {
+            val tid = android.os.Process.myTid()
+            val before = android.os.Process.getThreadPriority(tid)
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+            try {
+                decode(androidx.media3.datasource.FileDataSource.Factory(), Uri.fromFile(file), "video:$key", atMs, w, h)
+            } finally {
+                android.os.Process.setThreadPriority(before)
+            }
+        }
 }

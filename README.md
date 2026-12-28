@@ -7,7 +7,7 @@
 **Your TV, your desktop.**
 
 CastBay Launcher puts the streaming boxes, consoles and live TV you cast to at the center of your TV. Pin HDMI inputs beside apps, name each source, and get back to what you watch with one press.<br>
-Designed for Android TV, TV boxes and projectors, with apps, wallpapers and aerial screensavers around your connected devices.
+Designed for Android TV, TV boxes and projectors, with apps, wallpapers and lightweight screensavers around your connected devices.
 
 **English** · [中文](README.zh.md)
 
@@ -39,9 +39,9 @@ Designed for Android TV, TV boxes and projectors, with apps, wallpapers and aeri
 - **iPhone remote**: requires Network debugging on the TV. For key injection, ADB uses only the TV's local loopback endpoint (`127.0.0.1`); it does not connect to external ADB devices or upload data.
 - **Icon library**: popular apps get ready-made 16:9 tile pictures, several for some apps, picked on your phone, each named with where it came from: a set drawn by [le5inioo](https://github.com/le5inioo) ([#706](https://github.com/pengchujin/aerial-tv/issues/706)), the apps' own tvOS icons, Aerial's own for system apps, and Dangbei Launcher's.
 - **Control Center**: press Up from the top row to the top right. Inputs, network, settings, volume, brightness and Personalize.
-- **Screensaver**: Apple TV's 114 aerial films, in 4K or 4K Dolby Vision where the TV supports it, your photos, a clock, or local videos sent from your phone ([guide, Chinese](docs/SCREENSAVER_VIDEOS.md)).
-- **Wallpaper**: Bing's photo of the day, fourteen built-ins, photos and videos you upload by scanning a code with your phone, or aerial films that play behind the apps after ten still seconds on Home and stop on the frame showing at any key.
-- **Personalize**: choose four, five or six apps per row, one or two rows, app names and key sounds. Home uses a glass shelf, a small top-left clock and the standard focus style; the screensaver shows the time and place by default.
+- **Screensaver**: your photos, a clock, or local videos sent from your phone ([guide, Chinese](docs/SCREENSAVER_VIDEOS.md)).
+- **Wallpaper**: Bing's photo of the day, fourteen built-ins, or photos and videos you upload by scanning a code with your phone.
+- **Personalize**: choose four, five or six apps per row, one or two rows, app names and key sounds. Home uses a glass shelf, a small top-left clock and the standard focus style; the photo screensaver shows the time and place by default.
 
 <p align="center">
   <img src="site/img/folder.jpg" width="49%" alt="An open folder">
@@ -49,7 +49,7 @@ Designed for Android TV, TV boxes and projectors, with apps, wallpapers and aeri
 </p>
 
 <p align="center">
-  <img src="site/img/screensaver-aerial.jpg" width="49%" alt="Aerial screensaver">
+  <img src="site/img/screensaver-clock.jpg" width="49%" alt="Clock screensaver">
   <img src="site/img/columns.jpg" width="49%" alt="Personalize, with four, five or six apps per row">
 </p>
 
@@ -331,4 +331,4 @@ Compatibility notes for tested TVs are in [docs/devices/](docs/devices/).
 
 [MIT](LICENSE). The Inter font is under the [SIL Open Font License](FONT-LICENSE-OFL.txt). System app icons use [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0). The icon library's pictures belong to their authors: the set by [le5inioo](https://github.com/le5inioo) comes from [#706](https://github.com/pengchujin/aerial-tv/issues/706) (originals and names in his [aerial-mitv-mftr0](https://github.com/le5inioo/aerial-mitv-mftr0/tree/main/docs/tile-icons), MIT); the tvOS icons and Dangbei Launcher's pictures belong to each app and to Dangbei. The phone page names the source of every picture.
 
-CastBay Launcher is an independent fork and is not affiliated with Apple, Xiaomi, TCL or any other company. The aerial films belong to Apple and play from Apple's servers; the photo of the day comes from Bing.
+CastBay Launcher is an independent fork and is not affiliated with Apple, Xiaomi, TCL or any other company. The photo of the day comes from Bing.

@@ -83,7 +83,6 @@ import app.orchard.tv.apps.AppEntry
 import app.orchard.tv.ui.control.ControlCenter
 import app.orchard.tv.ui.wallpaper.SheetCovers
 import app.orchard.tv.ui.wallpaper.WallpaperSheet
-import app.orchard.tv.wallpaper.AerialFormats
 import app.orchard.tv.wallpaper.ScreensaverMode
 import app.orchard.tv.wallpaper.Wallpapers
 import app.orchard.tv.ui.components.liquidGlass
@@ -317,13 +316,8 @@ fun HomeScreen(
     val kidsLock = if (Restricted.active) Restricted.lock else null
     val gridEnabled = overlay == Overlay.None && kidsLock == null
 
-    // The aerial wallpaper's film, and how far it shows through.
+    // The owner's video wallpaper, and how far it shows through.
     val filmCover = remember { Animatable(0f) }
-    val liveFilm = remember { LiveFilm() }
-    DisposableEffect(liveFilm) {
-        LiveFilm.onHome = liveFilm
-        onDispose { if (LiveFilm.onHome === liveFilm) LiveFilm.onHome = null }
-    }
     val homeVideo = remember { HomeVideo() }
     DisposableEffect(homeVideo) {
         HomeVideo.onHome = homeVideo
@@ -349,11 +343,8 @@ fun HomeScreen(
             filmFailed = true
         }
     }
-    // The plate over a stopped film, once its glass is ready; out as the film moves again.
-    val filmStopped by animateFloatAsState(
-        if (liveFilm.stopped) 1f else 0f,
-        tween(if (liveFilm.stopped) 250 else 900, easing = Motion.EaseOut), label = "film-stopped",
-    )
+    // No separate aerial live film on Home anymore; keep 0f for VideoWallpaper.
+    val filmStopped = 0f
     // A photo screensaver over a picture wallpaper carries the picture on the same way: its shading
     // lifts and it slowly draws in from just as Home shows it (HomeBackground), and the photos move
     // on from it.
@@ -637,23 +628,6 @@ fun HomeScreen(
         val filmStandsIn = overlay == Overlay.None || overlay is Overlay.ControlCenter || overlay is Overlay.Wallpaper ||
             (overlay is Overlay.AppMenu && overlay.inFolder == null)
         when {
-            Wallpapers.selectedId == Wallpapers.LIVE -> LiveWallpaper(
-                moving = filmMoves,
-                keep = vm.filmFront && (!vm.screensaverVisible || filmSaver),
-                cover = filmCover,
-                hold = filmSaver && vm.filmFront,
-                // Control Center, Personalize and an app's menu on Home leave Home sharp (dimmed,
-                // above the sheet, beside the menu): the paused film stays. Swapped for its picture
-                // there, the background jumped (another plane and processing; a key frame a second
-                // off where the exact frame did not decode, Xiaomi MiTV-MFTR0 and TCL MT5879); the
-                // menu flashed so as it opened (the owner, MFTR0). In a folder Home is frosted.
-                standIn = filmStandsIn,
-                panel = overlay != Overlay.None,
-                otherFormatSaver = vm.screensaverVisible && !filmSaver && Wallpapers.screensaver == ScreensaverMode.Aerial &&
-                    !AerialFormats.screensaverCarriesWallpaper(appContext),
-                lastInputAt = { vm.lastInputAt },
-                live = liveFilm,
-            )
             // Anew for each choice, so another of the owner's videos does not keep the last one's player.
             Wallpapers.isVideo() -> key(Wallpapers.selectedId) {
                 VideoWallpaper(
@@ -713,12 +687,6 @@ fun HomeScreen(
             }
             // Another wallpaper chosen: nothing shows through until the new one has a frame.
             LaunchedEffect(Wallpapers.selectedId) { filmCover.snapTo(0f) }
-            // The aerial film's own glass for the grid: the one playing or stopped, else the one
-            // the picture was taken from.
-            val pictureClip = remember(Wallpapers.backdrop) { Wallpapers.livePictureSpot()?.first }
-            val clip = if (Wallpapers.selectedId == Wallpapers.LIVE) liveFilm.film?.id ?: pictureClip else null
-            LaunchedEffect(clip) { Wallpapers.showClipGlass(clip) }
-            val clipGlass = Wallpapers.clipGlass?.takeIf { it.first == clip }?.second
             HomeBackground(
                 // The chosen wallpaper; in "Follow App" mode, light from the focused app.
                 backdrop = Wallpapers.backdrop ?: ambientApp?.art?.backdrop,
@@ -729,9 +697,7 @@ fun HomeScreen(
                 cover = { filmCover.value },
                 // An input's picture gets the shade a picture has; in the grid it gives way to the
                 // glass, as any wallpaper does (it cannot be blurred). Not a film, moving or not
-                // (the owner, 2026-10-29): since the aerial wallpaper keeps moving under keys
-                // (Wallpapers.keepsMoving) it was still shaded here, a full-screen draw each frame
-                // (Xiaomi MiTV-MFTR0: GPU 9.8 -> 6.9 ms a frame moving focus over the film).
+                // (the owner, 2026-10-29).
                 shadeMoving = sourceInput != null,
                 filmStopped = { filmStopped },
                 toSaver = { toSaver.value },
@@ -741,8 +707,8 @@ fun HomeScreen(
                 saverPush = { saverPush.value },
                 lift = { lift },
                 wallpaper = Wallpapers.selectedId,
-                glassAwaitsStop = Wallpapers.selectedId == Wallpapers.LIVE && clipGlass == null,
-                gridGlass = clipGlass,
+                glassAwaitsStop = false,
+                gridGlass = null,
             )
 
             // Before Android 7 there is no picture of Home under Control Center (issue #466), so the
@@ -1135,7 +1101,7 @@ fun HomeScreen(
         NoticeBanner(vm.notice, Modifier.align(Alignment.TopCenter).padding(top = 24.dp), vm.noticeGlyph)
 
         Screensaver(visible = vm.screensaverVisible, apps = apps, now = now, skips = vm.screensaverSkips, carry = when {
-                filmSaver -> if (Wallpapers.isVideo()) SaverCarry.Video(homeVideo) else SaverCarry.Film(liveFilm)
+                filmSaver -> SaverCarry.Video(homeVideo)
                 stillCarry != null -> stillCarry
                 else -> null
             },
