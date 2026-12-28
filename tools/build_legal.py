@@ -48,9 +48,9 @@ def render(locale, key, document, data):
         'Based on the <a href="https://github.com/pengchujin/aerial-tv">Aerial</a> open-source project by pengchujin (MIT License).'
     )
     attribution = (
-        "映湾桌面是独立项目，与 Apple、小米、TCL、海尔、OPPO、索尼均无关联。航拍影片版权归 Apple 所有；每日精选图片来自必应，版权归原作者所有。"
+        "映湾桌面是独立项目，与 Apple、小米、TCL、海尔、OPPO、索尼均无关联。每日精选图片来自必应，版权归原作者所有。"
         if is_zh else
-        "CastBay Launcher is independent and not affiliated with Apple, Xiaomi, TCL, Haier, OPPO or Sony. Aerial films © Apple; Bing daily photos belong to their respective owners."
+        "CastBay Launcher is independent and not affiliated with Apple, Xiaomi, TCL, Haier, OPPO or Sony. Bing daily photos belong to their respective owners."
     )
     sections = []
     for section in document["sections"]:
