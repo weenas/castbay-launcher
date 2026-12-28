@@ -1,6 +1,25 @@
 {
   "releases": [
     {
+      "v": "1.3.0",
+      "zh": [
+        "映湾桌面 1.3.0。",
+        "完全移除航拍视频屏保与动态壁纸，新版首次启动自动清理旧版已缓存的航拍视频文件，释放电视存储空间。",
+        "修复 Home 玻璃底板圆角遮罩问题。",
+        "儿童/长辈模式下放行手机投屏画面（含映湾投屏）及延迟窗口事件，避免投屏被误切回桌面。",
+        "修复在 App 内息屏或从非系统最近任务返回时的桌面状态恢复，优化儿童模式「今日不限时」显示与三列等宽布局。",
+        "适配极米/坚果 JMGO H931 信号源页、微鲸网络设置页直达与小米 PatchWall 回退入口，并在本地视频壁纸无软件解码器时跳过反复尝试。"
+      ],
+      "en": [
+        "CastBay Launcher 1.3.0.",
+        "Remove Apple aerial video screensaver and live wallpaper, and automatically clean up legacy cached aerial video files on first launch to reclaim TV storage.",
+        "Fix corner masking on the Home glass plate.",
+        "Allow phone casting screens (including CastBay) and filter stale window events in Kids and Elders mode so active casting is not interrupted.",
+        "Restore Home focus cleanly after standby inside an app or returning from non-SystemUI Recents, and refine Kids mode \"no limit today\" and 3-column layout.",
+        "Improve JMGO H931 input handling, Whaley network settings navigation, Xiaomi PatchWall fallback, and local video keyframe decoder cooldown."
+      ]
+    },
+    {
       "v": "1.2.0",
       "zh": [
         "映湾桌面 1.2.0。",

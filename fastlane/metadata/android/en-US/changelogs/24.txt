@@ -1,0 +1,5 @@
+CastBay Launcher 1.3.0
+- Remove Apple aerial video screensaver and live wallpaper; automatically clean up legacy cached aerial video files on first launch to reclaim TV storage
+- Fix corner masking on the Home glass plate
+- Allow phone casting screens (including CastBay) in Kids and Elders mode without interruption
+- Sync upstream fixes for Recents, standby-in-app focus, JMGO H931, Whaley network settings, PatchWall fallback, and local video keyframe cooldown
