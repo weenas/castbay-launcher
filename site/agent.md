@@ -78,7 +78,7 @@ This step and "Check" are for Android 5.0 and later only.
 ### macOS / Linux: one command
 
 ```bash
-curl -fsSL https://launcher.castbay.app/install.sh | KEEP_ADB=1 TV=<IP> bash
+curl -fsSL https://launcher.weenas.com/install.sh | KEEP_ADB=1 TV=<IP> bash
 ```
 
 The script downloads the latest release, installs it, grants permissions, takes over Home and the screensaver, and prints the result. Leave out `KEEP_ADB=1` if the user doesn't want CastBay Launcher to keep ADB debugging on.
@@ -216,7 +216,7 @@ When everything is done, run `adb disconnect`: some TVs accept one device at a t
 macOS / Linux:
 
 ```bash
-curl -fsSL https://launcher.castbay.app/install.sh | TV=<IP> bash -s restore
+curl -fsSL https://launcher.weenas.com/install.sh | TV=<IP> bash -s restore
 ```
 
 Add `--uninstall` (`bash -s restore --uninstall`) to remove CastBay Launcher as well.
@@ -260,7 +260,7 @@ Then:
 - **TVs with only Wireless debugging** (FFALCON 55S595C Ultra, MT9655): wireless adb can't connect (it answers `STLS` and has no pairing code). Ask the user to connect the TV's USB 2.0 port to the computer with a **USB A-to-A cable**; the TV then asks to authorize (a C-to-A cable did not work on the 855S595C Ultra, #1473). After that `adb tcpip 5555` moves to the network; after a restart, plug in and run it again. Without authorization CastBay Launcher installs but can't take over Home.
 - **Hisense VIDAA**: once item 7 has changed `persist.vt.use_home_pkg`, Home goes straight to CastBay Launcher; the TV still starts into its own launcher after a reboot (the firmware holds third-party apps back until boot completes), so press Home once.
 - **Other Vidda systems, OPPO K9, FFALCON Crane 6**: CastBay Launcher installs but the TV doesn't start into it (the firmware only accepts its own launcher unless that is removed, which this install doesn't do). CastBay Launcher still works as an app.
-- **Check line 4 is 0 but line 3 lists CastBay Launcher**: common right after an update, when the system still looks in the old install directory (Xiaomi, Android 9, #72). Run `adb shell am force-stop com.weenas.tv`, wait 3 seconds, run `adb shell am start -W -n com.weenas.tv/.MainActivity`, and check again. On macOS / Linux, `curl -fsSL https://launcher.castbay.app/install.sh | TV=<IP> bash -s repair` does the same.
+- **Check line 4 is 0 but line 3 lists CastBay Launcher**: common right after an update, when the system still looks in the old install directory (Xiaomi, Android 9, #72). Run `adb shell am force-stop com.weenas.tv`, wait 3 seconds, run `adb shell am start -W -n com.weenas.tv/.MainActivity`, and check again. On macOS / Linux, `curl -fsSL https://launcher.weenas.com/install.sh | TV=<IP> bash -s repair` does the same.
 - **Home opens the TV's own launcher again after a while**: try the same stop-and-open first.
 - **Check line 4 is 0 and line 3 does not list CastBay Launcher**: some firmwares block sideloaded accessibility services. Ask the user to allow CastBay Launcher's autostart and accessibility in the TV's security or permissions app, then run `adb shell am start -n com.weenas.tv/.MainActivity` and check again.
 - **Forgot the parental PIN**: `adb shell am broadcast -a com.weenas.tv.CONFIG -n com.weenas.tv/.guard.ConfigReceiver --ez clear_pin true` turns it off.
@@ -272,5 +272,5 @@ Then:
 - **Can I still use the old home screen?** Yes. It stays in CastBay Launcher's app list (including Xiaomi's PatchWall, opened from the 桌面 tile) and opens as before, with its recommendations. Xiaomi Video and PatchWall content are still there.
 - **Can it remove the boot ad?** No. The firmware plays it before CastBay Launcher starts.
 - **How do I update later?** When Control Center shows an update, choose Download and Install and confirm in the system installer. On TVs that do not let apps install apps, install the APK from [GitHub Releases](https://github.com/weenas/castbay-launcher/releases) again; every setting is kept.
-- **Installed, but something is off (Home, standby, boot, inputs, brightness)**: follow https://launcher.castbay.app/adapt.md to adapt CastBay Launcher to this TV: self-test, fix what can be fixed on the TV, write up the rest.
-- **Something is wrong on the TV and the user wants to report it**: on macOS / Linux run `curl -fsSL https://launcher.castbay.app/tools/report.sh | TV=<IP> bash`. It only reads, and writes `castbay-report-<model>.md`; read it. Without a computer: scan the QR code in Personalize and use 反馈问题 (Report a problem) at the bottom of the phone page to copy the diagnostics.
+- **Installed, but something is off (Home, standby, boot, inputs, brightness)**: follow https://launcher.weenas.com/adapt.md to adapt CastBay Launcher to this TV: self-test, fix what can be fixed on the TV, write up the rest.
+- **Something is wrong on the TV and the user wants to report it**: on macOS / Linux run `curl -fsSL https://launcher.weenas.com/tools/report.sh | TV=<IP> bash`. It only reads, and writes `castbay-report-<model>.md`; read it. Without a computer: scan the QR code in Personalize and use 反馈问题 (Report a problem) at the bottom of the phone page to copy the diagnostics.

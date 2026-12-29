@@ -1,51 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://launcher.castbay.app/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.castbay.app/" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.castbay.app/zh/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.castbay.app/" />
+    <loc>https://launcher.weenas.com/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.weenas.com/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.weenas.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.weenas.com/" />
   </url>
   <url>
-    <loc>https://launcher.castbay.app/zh/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.castbay.app/" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.castbay.app/zh/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.castbay.app/" />
+    <loc>https://launcher.weenas.com/zh/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.weenas.com/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.weenas.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.weenas.com/" />
   </url>
   <url>
-    <loc>https://launcher.castbay.app/changelog/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.castbay.app/changelog/" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.castbay.app/zh/changelog/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.castbay.app/changelog/" />
+    <loc>https://launcher.weenas.com/changelog/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.weenas.com/changelog/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.weenas.com/zh/changelog/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.weenas.com/changelog/" />
   </url>
   <url>
-    <loc>https://launcher.castbay.app/zh/changelog/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.castbay.app/changelog/" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.castbay.app/zh/changelog/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.castbay.app/changelog/" />
+    <loc>https://launcher.weenas.com/zh/changelog/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.weenas.com/changelog/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.weenas.com/zh/changelog/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.weenas.com/changelog/" />
   </url>
   <url>
-    <loc>https://launcher.castbay.app/terms/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.castbay.app/terms/" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.castbay.app/zh/terms/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.castbay.app/terms/" />
+    <loc>https://launcher.weenas.com/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.weenas.com/terms/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.weenas.com/zh/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.weenas.com/terms/" />
   </url>
   <url>
-    <loc>https://launcher.castbay.app/zh/terms/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.castbay.app/terms/" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.castbay.app/zh/terms/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.castbay.app/terms/" />
+    <loc>https://launcher.weenas.com/zh/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.weenas.com/terms/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.weenas.com/zh/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.weenas.com/terms/" />
   </url>
   <url>
-    <loc>https://launcher.castbay.app/privacy/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.castbay.app/privacy/" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.castbay.app/zh/privacy/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.castbay.app/privacy/" />
+    <loc>https://launcher.weenas.com/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.weenas.com/privacy/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.weenas.com/zh/privacy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.weenas.com/privacy/" />
   </url>
   <url>
-    <loc>https://launcher.castbay.app/zh/privacy/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.castbay.app/privacy/" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.castbay.app/zh/privacy/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.castbay.app/privacy/" />
+    <loc>https://launcher.weenas.com/zh/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://launcher.weenas.com/privacy/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://launcher.weenas.com/zh/privacy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://launcher.weenas.com/privacy/" />
   </url>
 </urlset>

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 REPO = "weenas/castbay-launcher"
 API = f"https://api.github.com/repos/{REPO}"
-PUBLIC_ICON_BASE = "https://launcher.castbay.app/icons"
+PUBLIC_ICON_BASE = "https://launcher.weenas.com/icons"
 
 
 def github_headers(accept="application/vnd.github+json"):

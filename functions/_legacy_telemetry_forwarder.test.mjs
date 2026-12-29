@@ -4,7 +4,7 @@ import { forwardLegacyReport } from "./_legacy_telemetry_forwarder.mjs";
 
 test("legacy telemetry rejects non-POST requests without forwarding", async () => {
   let called = false;
-  const response = await forwardLegacyReport({ request: new Request("https://launcher.castbay.app/api/v1/telemetry") }, "telemetry", async () => { called = true; });
+  const response = await forwardLegacyReport({ request: new Request("https://launcher.weenas.com/api/v1/telemetry") }, "telemetry", async () => { called = true; });
   assert.equal(response.status, 405);
   assert.equal(response.headers.get("allow"), "POST");
   assert.equal(called, false);
@@ -13,7 +13,7 @@ test("legacy telemetry rejects non-POST requests without forwarding", async () =
 test("legacy telemetry forwards the original body to the fixed endpoint", async () => {
   const body = "{\"invalid\":true}";
   let target;
-  const response = await forwardLegacyReport({ request: new Request("https://launcher.castbay.app/api/v1/telemetry", { method: "POST", body }) }, "telemetry", async (url, init) => {
+  const response = await forwardLegacyReport({ request: new Request("https://launcher.weenas.com/api/v1/telemetry", { method: "POST", body }) }, "telemetry", async (url, init) => {
     target = [url, init];
     return new Response(null, { status: 400 });
   });

@@ -41,7 +41,7 @@ import java.net.URL
  */
 object IconLibrary {
     private const val TAG = "AerialIcons"
-    private const val BASE = "https://launcher.castbay.app/icons/"
+    private const val BASE = "https://launcher.weenas.com/icons/"
     private const val CHECK_EVERY_MS = 12 * 60 * 60 * 1000L
     private const val RETRY_MS = 10 * 60 * 1000L
 

@@ -30,7 +30,7 @@ cd "$(dirname "$0")/.."
 
 : "${TV:?set TV to the TV IP address, e.g. TV=<tv-ip> $0}"
 REPO=weenas/castbay-launcher
-SITE=https://launcher.castbay.app
+SITE=https://launcher.weenas.com
 command -v adb >/dev/null || { echo "adb not found. macOS: brew install android-platform-tools; Linux: install android-tools / adb." >&2; exit 1; }
 MODE="${1:-standard}"
 case "$MODE" in standard|repair) ;; *) echo "mode must be standard or repair" >&2; exit 1 ;; esac

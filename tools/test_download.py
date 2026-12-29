@@ -38,7 +38,7 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 case "$url" in
-  https://launcher.castbay.app/download/castbay-launcher.apk|https://github.com/*)
+  https://launcher.weenas.com/download/castbay-launcher.apk|https://github.com/*)
     printf '%s\n' "$url" >> "$CURL_LOG"
     kind=$ARTIFACT ;;
   *) exit 99 ;;

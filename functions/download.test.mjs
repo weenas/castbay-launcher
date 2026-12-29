@@ -5,7 +5,7 @@ import { onRequestGet } from './download/[file].js';
 function request(file) {
   const context = {
     params: { file },
-    request: new Request(`https://launcher.castbay.app/download/${file}`),
+    request: new Request(`https://launcher.weenas.com/download/${file}`),
     next() { return new Response(`static:${file}`, { status: 200 }); },
   };
   return onRequestGet(context);

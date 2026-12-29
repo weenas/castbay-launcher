@@ -5,7 +5,7 @@ import { onRequestGet } from './releases/[[path]].js';
 test('redirects a versioned CastBay Launcher APK to its matching GitHub release', async () => {
   const context = {
     params: { path: 'v1.1.0/castbay-launcher-1.1.0.apk' },
-    request: new Request('https://launcher.castbay.app/releases/v1.1.0/castbay-launcher-1.1.0.apk'),
+    request: new Request('https://launcher.weenas.com/releases/v1.1.0/castbay-launcher-1.1.0.apk'),
   };
 
   const response = await onRequestGet(context);
@@ -17,7 +17,7 @@ test('redirects a versioned CastBay Launcher APK to its matching GitHub release'
 test('does not serve a versioned APK under a different release version', async () => {
   const context = {
     params: { path: 'v1.1.0/castbay-launcher-1.1.1.apk' },
-    request: new Request('https://launcher.castbay.app/releases/v1.1.0/castbay-launcher-1.1.1.apk'),
+    request: new Request('https://launcher.weenas.com/releases/v1.1.0/castbay-launcher-1.1.1.apk'),
     env: { TV_STORAGE: { async head() { return null; }, async get() { return null; } } },
   };
 
@@ -30,7 +30,7 @@ test('returns the checksum for a versioned launcher asset', async () => {
   const digest = 'a'.repeat(64);
   const context = {
     params: { path: 'v1.1.0/castbay-launcher-1.1.0.apk.sha256' },
-    request: new Request('https://launcher.castbay.app/releases/v1.1.0/castbay-launcher-1.1.0.apk.sha256'),
+    request: new Request('https://launcher.weenas.com/releases/v1.1.0/castbay-launcher-1.1.0.apk.sha256'),
     env: {
       TV_STORAGE: {
         async head(key) { keys.push(key); return { customMetadata: { sha256: digest } }; },

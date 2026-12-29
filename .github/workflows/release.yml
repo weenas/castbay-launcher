@@ -88,3 +88,13 @@ jobs:
           body_path: release-notes.md
           generate_release_notes: false
 
+      - name: Trigger Cloudflare Pages rebuild
+        env:
+          CF_PAGES_DEPLOY_HOOK_URL: ${{ secrets.CF_PAGES_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$CF_PAGES_DEPLOY_HOOK_URL" ]; then
+            echo "::warning::CF_PAGES_DEPLOY_HOOK_URL is not configured; skipping Cloudflare Pages rebuild trigger."
+            exit 0
+          fi
+          curl -fsS -X POST "$CF_PAGES_DEPLOY_HOOK_URL"
+

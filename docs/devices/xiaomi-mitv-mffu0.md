@@ -55,7 +55,7 @@
 
 ```bash
 adb connect <电视IP>:5555
-curl -fsSL https://launcher.castbay.app/install.sh | KEEP_ADB=1 TV=<电视IP> bash
+curl -fsSL https://launcher.weenas.com/install.sh | KEEP_ADB=1 TV=<电视IP> bash
 ```
 
 输出：
