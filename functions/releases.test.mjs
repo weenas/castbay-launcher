@@ -43,3 +43,15 @@ test('returns the checksum for a versioned launcher asset', async () => {
   assert.equal(await response.text(), `${digest}  castbay-launcher-1.1.0.apk\n`);
   assert.deepEqual(keys, ['releases/v1.1.0/castbay-launcher-1.1.0.apk']);
 });
+
+test('redirects a versioned guard CastBay Launcher APK to its matching GitHub release', async () => {
+  const context = {
+    params: { path: 'v1.3.0/castbay-launcher-guard-1.3.0.apk' },
+    request: new Request('https://launcher.weenas.com/releases/v1.3.0/castbay-launcher-guard-1.3.0.apk'),
+  };
+
+  const response = await onRequestGet(context);
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get('location'),
+    'https://github.com/weenas/castbay-launcher/releases/download/v1.3.0/castbay-launcher-guard-1.3.0.apk');
+});

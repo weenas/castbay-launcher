@@ -35,7 +35,7 @@ android {
         if (diag) versionNameSuffix = "-diag"
     }
 
-    flavorDimensions += "store"
+    flavorDimensions += listOf("store", "home")
     productFlavors {
         create("play") {
             dimension = "store"
@@ -44,6 +44,13 @@ android {
         create("domestic") {
             dimension = "store"
             buildConfigField("boolean", "SELF_UPDATER_ENABLED", "true")
+        }
+        // standard: declares CATEGORY_HOME. guard: no HOME intent filter at all, for firmwares
+        // (such as TCL) that block installing packages with CATEGORY_HOME.
+        create("standard") { dimension = "home" }
+        create("guard") {
+            dimension = "home"
+            versionNameSuffix = "-guard"
         }
     }
 

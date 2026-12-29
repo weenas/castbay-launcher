@@ -115,7 +115,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # Public-repository CI runs unit tests and release builds for both store flavors.
+      # Public-repository CI runs unit tests and release builds for all store and home flavors.
       # Keep lint vital analysis excluded until the local lint toolchain issue is fixed.
       - name: Test and build Android release variants
-        run: ./gradlew testDomesticDebugUnitTest testPlayDebugUnitTest assembleDomesticRelease assemblePlayRelease -x lintVitalAnalyzeDomesticRelease -x lintVitalAnalyzePlayRelease
+        run: ./gradlew testDomesticStandardDebugUnitTest testDomesticGuardDebugUnitTest testPlayStandardDebugUnitTest testPlayGuardDebugUnitTest assembleDomesticStandardRelease assembleDomesticGuardRelease assemblePlayStandardRelease assemblePlayGuardRelease -x lintVitalAnalyzeDomesticStandardRelease -x lintVitalAnalyzeDomesticGuardRelease -x lintVitalAnalyzePlayStandardRelease -x lintVitalAnalyzePlayGuardRelease

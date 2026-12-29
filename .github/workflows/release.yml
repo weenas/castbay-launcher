@@ -57,20 +57,26 @@ jobs:
           printf 'storeFile=signing.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > local/signing.properties
 
       - name: Build and test app
-        run: ./gradlew assembleDomesticRelease testDomesticReleaseUnitTest assemblePlayRelease testPlayReleaseUnitTest -x lintVitalAnalyzeDomesticRelease -x lintVitalAnalyzePlayRelease
+        run: ./gradlew assembleDomesticStandardRelease testDomesticStandardReleaseUnitTest assembleDomesticGuardRelease testDomesticGuardReleaseUnitTest assemblePlayStandardRelease testPlayStandardReleaseUnitTest assemblePlayGuardRelease testPlayGuardReleaseUnitTest -x lintVitalAnalyzeDomesticStandardRelease -x lintVitalAnalyzeDomesticGuardRelease -x lintVitalAnalyzePlayStandardRelease -x lintVitalAnalyzePlayGuardRelease
 
       - name: Stage launcher APK assets
         id: stage
         run: |
-          apk=app/build/outputs/apk/domestic/release/app-domestic-release.apk
+          apk=app/build/outputs/apk/domesticStandard/release/app-domestic-standard-release.apk
+          guard_apk=app/build/outputs/apk/domesticGuard/release/app-domestic-guard-release.apk
           version="${GITHUB_REF_NAME#v}"
           versioned="castbay-launcher-${version}.apk"
+          versioned_guard="castbay-launcher-guard-${version}.apk"
           cp "$apk" "$versioned"
           cp "$apk" castbay-launcher.apk
+          cp "$guard_apk" "$versioned_guard"
+          cp "$guard_apk" castbay-launcher-guard.apk
           {
             echo 'files<<EOF'
             echo castbay-launcher.apk
             echo "$versioned"
+            echo castbay-launcher-guard.apk
+            echo "$versioned_guard"
             if [ "$GITHUB_REF_NAME" = "v1.1.0" ] || [ "$GITHUB_REF_NAME" = "v1.1.1" ] || [ "$GITHUB_REF_NAME" = "v1.1.2" ]; then
               cp "$apk" castbay-tv.apk
               echo castbay-tv.apk

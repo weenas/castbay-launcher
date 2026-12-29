@@ -1,10 +1,10 @@
 export async function onRequestGet(context) {
   const path=Array.isArray(context.params.path)?context.params.path.join('/'):context.params.path;
-  const versioned=path?.match(/^(v?\d+(?:\.\d+)+)\/(castbay-launcher-\d+(?:\.\d+)+\.apk)$/);
-  if(versioned && versioned[1].replace(/^v/, '') === versioned[2].slice('castbay-launcher-'.length, -'.apk'.length)) {
+  const versioned=path?.match(/^(v?\d+(?:\.\d+)+)\/(castbay-launcher(?:-guard)?-\d+(?:\.\d+)+\.apk)$/);
+  if(versioned && versioned[1].replace(/^v/, '') === versioned[2].replace(/^castbay-launcher(?:-guard)?-/, '').slice(0, -'.apk'.length)) {
     return Response.redirect(`https://github.com/weenas/castbay-launcher/releases/download/${versioned[1].startsWith('v') ? versioned[1] : `v${versioned[1]}`}/${versioned[2]}`, 302);
   }
-  const versionedChecksum=path?.match(/^(v?\d+(?:\.\d+)+)\/(castbay-launcher-(\d+(?:\.\d+)+)\.apk)\.sha256$/);
+  const versionedChecksum=path?.match(/^(v?\d+(?:\.\d+)+)\/(castbay-launcher(?:-guard)?-(\d+(?:\.\d+)+)\.apk)\.sha256$/);
   const legacyChecksum=path?.match(/^(v?\d+(?:\.\d+)+)\/(castbay-tv(?:-guard)?\.apk)\.sha256$/);
   const checksum=versionedChecksum && versionedChecksum[1].replace(/^v/, '') === versionedChecksum[3]
     ? {key: `${versionedChecksum[1]}/${versionedChecksum[2]}`, name: versionedChecksum[2]}

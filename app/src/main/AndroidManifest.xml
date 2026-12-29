@@ -102,11 +102,8 @@
              optional too. -->
         <uses-library android:name="droidlogic.tv.software.core" android:required="false" />
 
-        <!-- TCL's install verifier lets a Home-category APK through only when it carries this tag
-             and is signed like the current default home. Other firmwares ignore it. -->
-        <meta-data android:name="com.tcl.app.type" android:value="com.tcl.ui" />
-
-        <!-- Not in recent apps: where the firmware keeps Home for itself, Aerial's task is a standard
+        <!-- The HOME intent filters and TCL tag are added by the "standard" flavor (src/standard).
+             Not in recent apps: where the firmware keeps Home for itself, Aerial's task is a standard
              one and showed as a card first in the list that switched to nothing (MiTV-MFTR0, #324). -->
         <activity
             android:name=".MainActivity"
@@ -124,20 +121,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
-            <!-- Some firmwares send Home with additional categories. Keep a single filter so plain
-                 HOME still matches and the activity is not duplicated in app lists. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.HOME" />
-                <category android:name="android.intent.category.COMMON_HOME" />
                 <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <!-- Coocaa's private Home category (Skyworth 9S52_Q4A, Android 6). -->
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.HOME.CC" />
-                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 

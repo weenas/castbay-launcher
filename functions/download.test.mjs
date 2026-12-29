@@ -36,3 +36,10 @@ test('keeps the 1.1.0 legacy APK alias on its release asset', async () => {
   assert.equal(response.headers.get('location'),
     'https://github.com/weenas/castbay-launcher/releases/latest/download/castbay-tv.apk');
 });
+
+test('redirects the guard launcher asset to GitHub Releases', async () => {
+  const response = await request('castbay-launcher-guard.apk');
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get('location'),
+    'https://github.com/weenas/castbay-launcher/releases/latest/download/castbay-launcher-guard.apk');
+});

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <!-- TCL's install verifier lets a Home-category APK through only when it carries this tag
+             and is signed like the current default home. Other firmwares ignore it. -->
+        <meta-data android:name="com.tcl.app.type" android:value="com.tcl.ui" />
+        <activity android:name="app.orchard.tv.MainActivity" android:exported="true">
+            <!-- Some firmwares send Home with additional categories. Keep a single filter so plain
+                 HOME still matches and the activity is not duplicated in app lists. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.COMMON_HOME" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter tools:node="remove">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Coocaa's private Home category (Skyworth 9S52_Q4A, Android 6). -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME.CC" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

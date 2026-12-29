@@ -636,6 +636,10 @@ object Updates {
      */
     @Volatile var testApk: File? = null
 
+    internal fun downloadAssetNames(isGuard: Boolean = BuildConfig.FLAVOR_home == "guard"): List<String> =
+        if (isGuard) listOf("castbay-launcher-guard.apk", "castbay-tv-guard.apk")
+        else listOf("castbay-launcher.apk", "castbay-tv.apk")
+
     /** Tries the website mirrors in priority order and returns the APK's info once it parses. */
     private suspend fun downloadFrom(context: Context, file: File): PackageInfo? {
         testApk?.takeIf { it.isFile }?.let { test ->
@@ -644,7 +648,7 @@ object Updates {
             if (Build.VERSION.SDK_INT < 24) file.setReadable(true, false)
             return verify(context, file)
         }
-        val names = listOf("castbay-launcher.apk", "castbay-tv.apk")
+        val names = downloadAssetNames()
         val sources = names.flatMap { name -> SITE_BASES.map { "$it/download/$name" } }
         for (url in sources) {
             val ok = runCatching { download(url, file) }
