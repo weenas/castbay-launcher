@@ -70,9 +70,10 @@ def render(locale, key, document, data):
 <style>
 body{{font:16px/{font_line} system-ui,sans-serif}}main.legal-content{{max-width:760px;margin:0 auto;padding:48px 24px 80px}}h1,h2{{line-height:1.3}}h1{{font-size:clamp(36px,8vw,58px)}}.legal-content p{{color:var(--shell-muted)}}
 </style>
+<script src="https://static.weenas.com/v3/hide-on-scroll.js" defer></script>
 </head>
 <body>
-<header class="site-header"><div class="site-shell"><a class="site-brand" href="{home}" aria-label="{brand}">{brand_svg}<span>{brand}</span></a><nav class="site-nav" id="site-nav">{nav_html}<a class="site-nav-download" href="https://github.com/weenas/castbay-launcher/releases/latest/download/castbay-launcher.apk">{download}</a></nav><a class="site-language" href="{other}" data-lang="{'en' if is_zh else 'zh'}" hreflang="{'en' if is_zh else 'zh-CN'}" lang="{'en' if is_zh else 'zh-CN'}">{other_label}</a><a class="site-download" href="https://github.com/weenas/castbay-launcher/releases/latest/download/castbay-launcher.apk">{download}</a><button class="site-menu-button" type="button" aria-label="{'打开导航' if is_zh else 'Open navigation'}" aria-controls="site-nav" aria-expanded="false"><span></span><span></span><span></span></button></div></header>
+<header class="site-header" data-hide-on-scroll><div class="site-shell"><a class="site-brand" href="{home}" aria-label="{brand}">{brand_svg}<span>{brand}</span></a><nav class="site-nav" id="site-nav">{nav_html}<a class="site-nav-download" href="https://github.com/weenas/castbay-launcher/releases/latest/download/castbay-launcher.apk">{download}</a></nav><a class="site-language" href="{other}" data-lang="{'en' if is_zh else 'zh'}" hreflang="{'en' if is_zh else 'zh-CN'}" lang="{'en' if is_zh else 'zh-CN'}">{other_label}</a><a class="site-download" href="https://github.com/weenas/castbay-launcher/releases/latest/download/castbay-launcher.apk">{download}</a><button class="site-menu-button" type="button" aria-label="{'打开导航' if is_zh else 'Open navigation'}" aria-controls="site-nav" aria-expanded="false"><span></span><span></span><span></span></button></div></header>
 <main class="legal-content">
 <h1>{h1}</h1>
 <p>{date}</p>

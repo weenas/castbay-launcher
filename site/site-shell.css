@@ -12,13 +12,17 @@
   --shell-line: rgba(255,255,255,.06);
   --shell-max: 1120px;
 }
-body { background: var(--shell-bg); color: var(--shell-text); }
-.site-header { position: sticky; top: 0; z-index: 20; color: var(--shell-text); background: rgba(11,9,16,.78); border-bottom: 1px solid var(--shell-line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+html { scroll-padding-top: var(--weenas-header-height, 72px); }
+[id] { scroll-margin-top: var(--weenas-header-height, 72px); }
+body { background: var(--shell-bg); color: var(--shell-text); padding-top: var(--weenas-header-height, 72px); }
+.site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 40; color: var(--shell-text); background: rgba(11,9,16,.78); border-bottom: 1px solid var(--shell-line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: transform 250ms ease; }
+.site-header[data-hidden] { transform: translateY(-100%); }
+@media (prefers-reduced-motion: reduce) { .site-header { transition: none; } }
 .site-shell { width: min(var(--shell-max), calc(100% - 40px)); margin: 0 auto; }
 .site-header .site-shell { min-height: 72px; display: flex; align-items: center; gap: clamp(10px,1.4vw,20px); }
-.site-brand { display: inline-flex; align-items: center; gap: 10px; flex: none; color: var(--shell-text); font-size: 17px; font-weight: 700; letter-spacing: -.025em; white-space: nowrap; }
+.site-brand { display: inline-flex; align-items: center; gap: 12px; flex: none; color: var(--shell-text); font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -.025em; white-space: nowrap; }
 .site-brand:hover { color: var(--shell-text); text-decoration: none; }
-.site-brand svg { width: 32px; height: 32px; flex: none; }
+.site-brand svg { width: 36px; height: 36px; flex: none; }
 .site-nav { display: flex; align-items: center; justify-content: flex-end; gap: clamp(12px,1.6vw,22px); margin-left: auto; white-space: nowrap; }
 .site-nav a { color: var(--shell-muted); font-size: 14px; }
 .site-nav a:hover, .site-footer a:hover { color: var(--shell-text); text-decoration: none; }
@@ -51,14 +55,16 @@ body { background: var(--shell-bg); color: var(--shell-text); }
 }
 @media (min-width: 941px) and (max-width: 1100px) {
   .site-header .site-shell { gap: 11px; }
-  .site-brand { font-size: 16px; }
+  .site-brand { font-size: 20px; }
   .site-nav { gap: 12px; }
   .site-nav a { font-size: 13px; }
 }
+@media (max-width: 639px) {
+  .site-brand { font-size: 20px; }
+  .site-brand svg { width: 32px; height: 32px; }
+}
 @media (max-width: 480px) {
   .site-shell { width: min(var(--shell-max), calc(100% - 28px)); }
-  .site-brand { gap: 7px; font-size: 15px; }
-  .site-brand svg { width: 28px; height: 28px; }
   .site-footer .site-shell { display: grid; gap: 14px; }
   .site-footer-links { justify-content: flex-start; gap: 8px 16px; }
 }
